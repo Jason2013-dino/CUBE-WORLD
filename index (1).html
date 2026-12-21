@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>CUBE WORLD | Speedcubing Hub</title>
+<style>
+:root{--bg:#080d18;--panel:#111a2b;--panel2:#172338;--line:#263650;--text:#edf4ff;--muted:#91a3bd;--blue:#54a8ff;--cyan:#42e5dc;--purple:#9b8cff;--red:#ff667d;--green:#43d6a1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 70% -10%,#172d50 0,transparent 34%),var(--bg);color:var(--text);font:15px/1.55 Inter,"Noto Sans TC",system-ui,sans-serif}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 15px;background:var(--blue);color:#07111e;font-weight:750}button:hover{filter:brightness(1.12)}button.secondary{background:#22324a;color:var(--text);border:1px solid var(--line)}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}button.danger{background:#542435;color:#ffdce3}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 25px;position:sticky;top:0;background:#080d18ed;backdrop-filter:blur(14px);z-index:5}
+.brand{font-size:20px;font-weight:950;letter-spacing:2px}.brand b{color:var(--cyan)}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:3px;font-weight:600}
+.status{color:var(--green);font-size:12px}.layout{display:grid;grid-template-columns:225px 1fr;min-height:calc(100vh - 68px)}
+aside{padding:22px 14px;border-right:1px solid var(--line);background:#0b1220}.nav-label{font-size:10px;color:#62758f;letter-spacing:2px;padding:13px 12px 7px}.nav{width:100%;text-align:left;background:transparent;color:#a9b9d0;border:1px solid transparent;margin:3px 0;padding:11px 13px;font-weight:600}.nav.active,.nav:hover{background:#172941;border-color:#29496b;color:white}.nav span{display:inline-block;width:26px;color:var(--cyan)}
+main{padding:28px;max-width:1450px;width:100%;margin:auto}.page{display:none}.page.active{display:block}.eyebrow{color:var(--cyan);font-size:11px;font-weight:800;letter-spacing:2px}.heading{font-size:30px;line-height:1.2;margin:5px 0 8px}.sub{color:var(--muted);margin:0 0 24px}.hero{background:linear-gradient(120deg,#142b49,#111b30 60%,#211c48);border:1px solid #2b4566;border-radius:20px;padding:27px;display:flex;justify-content:space-between;align-items:center;gap:20px;overflow:hidden}.hero h2{font-size:clamp(25px,4vw,42px);line-height:1.12;margin:7px 0}.hero p{color:#b2c5de;max-width:520px}.hero-art{font-size:100px;filter:drop-shadow(0 15px 25px #0009);transform:rotate(-12deg);padding:0 25px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px;margin-top:17px}.card{background:linear-gradient(145deg,#131e31,#0f1828);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.card h3{margin:0 0 12px;font-size:15px}.span3{grid-column:span 3}.span4{grid-column:span 4}.span5{grid-column:span 5}.span6{grid-column:span 6}.span7{grid-column:span 7}.span8{grid-column:span 8}.span12{grid-column:span 12}.metric{font-size:29px;font-weight:850;letter-spacing:-1px}.muted{color:var(--muted)}.tiny{font-size:11px;color:var(--muted)}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.between{justify-content:space-between}.pill{font-size:11px;color:var(--cyan);background:#12303b;border:1px solid #20515a;padding:4px 9px;border-radius:99px}
+.timer-box{text-align:center;padding:30px 15px}.timer{font-size:clamp(55px,10vw,100px);font-weight:850;letter-spacing:-5px;font-variant-numeric:tabular-nums;color:white}.timer.ready{color:var(--green)}.scramble{font-size:17px;letter-spacing:1px;line-height:2;color:#d7e7ff;text-align:center;max-width:850px;margin:12px auto 18px}.timer-actions{justify-content:center}.timer-actions button{min-width:115px}.hint{font-size:12px;color:var(--muted);text-align:center;margin-top:13px}
+input,select{background:#0a1322;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;max-width:100%}input:focus,select:focus{outline:1px solid var(--blue)}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;min-width:430px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #223047;font-size:13px}th{color:var(--muted);font-weight:650}td{color:#dbe7f7}.empty{text-align:center;padding:25px;color:var(--muted)}
+.algorithm{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #223047}.formula{font-family:ui-monospace,monospace;color:#9bd3ff;overflow-wrap:anywhere}.tag{font-size:10px;border-radius:6px;background:#263451;padding:3px 7px;color:#c6d8f5}
+#cubeStage{height:340px;display:grid;place-items:center;perspective:800px;overflow:hidden;touch-action:pan-y;cursor:grab}.cube{width:190px;height:190px;position:relative;transform-style:preserve-3d;transform:rotateX(-25deg) rotateY(-35deg);transition:transform .12s}.face{position:absolute;width:190px;height:190px;border:3px solid #080d18;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;padding:4px;background:#070b12}.sticker{border-radius:5px;border:1px solid #0005}.front{transform:translateZ(95px)}.back{transform:rotateY(180deg) translateZ(95px)}.right{transform:rotateY(90deg) translateZ(95px)}.left{transform:rotateY(-90deg) translateZ(95px)}.top{transform:rotateX(90deg) translateZ(95px)}.bottom{transform:rotateX(-90deg) translateZ(95px)}
+.chart{width:100%;height:180px;display:block}.barrow{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:12px}.bar{height:9px;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:9px;min-width:2px}
+.lesson{padding:14px;border:1px solid var(--line);border-radius:12px;background:#101a2b;margin:9px 0}.lesson p{margin:5px 0;color:var(--muted);font-size:13px}
+footer{padding:25px;text-align:center;color:#657993;font-size:11px;border-top:1px solid var(--line);margin-top:35px}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{display:flex;overflow:auto;gap:5px;padding:8px;border-right:0;border-bottom:1px solid var(--line);position:sticky;top:68px;z-index:4}.nav-label{display:none}.nav{white-space:nowrap;width:auto;margin:0;padding:9px 11px}.nav span{width:auto;margin-right:5px}main{padding:18px}.span3,.span4,.span5,.span6,.span7,.span8{grid-column:span 6}.hero-art{font-size:70px;padding:0}}
+@media(max-width:540px){header{padding:0 15px}.status{display:none}.span3,.span4,.span5,.span6,.span7,.span8{grid-column:span 12}.hero{padding:20px}.hero-art{font-size:50px;padding:0}.heading{font-size:26px}.timer-box{padding:22px 5px}.timer{letter-spacing:-3px}#cubeStage{height:290px}}
+</style>
+</head>
+<body>
+<header><div class="brand">CUBE <b>WORLD</b><small>SPEEDCUBING HUB</small></div><div class="status">● SYSTEM ONLINE　|　YOUR CUBE JOURNEY</div></header>
+<div class="layout">
+<aside>
+<div class="nav-label">MAIN MENU</div>
+<button class="nav active" data-page="home"><span>⌂</span>首頁</button>
+<button class="nav" data-page="timerPage"><span>◷</span>計時器</button>
+<button class="nav" data-page="scramblePage"><span>⤨</span>打亂公式</button>
+<button class="nav" data-page="algPage"><span>▤</span>公式資料庫</button>
+<button class="nav" data-page="statsPage"><span>▥</span>成績分析</button>
+<button class="nav" data-page="cubePage"><span>◇</span>3D 魔方</button>
+<button class="nav" data-page="learnPage"><span>✦</span>練習中心</button>
+<button class="nav" data-page="wikiPage"><span>◎</span>魔方百科</button>
+</aside>
+<main>
+<section id="home" class="page active">
+<div class="hero"><div><div class="eyebrow">WELCOME TO CUBE WORLD</div><h2>MASTER THE CUBE.<br><span style="color:var(--cyan)">BREAK YOUR LIMIT.</span></h2><p>從每一次轉動開始，記錄你的進步。學習公式、訓練手速，挑戰更好的自己。</p><button onclick="showPage('timerPage')">開始計時　→</button></div><div class="hero-art">🧊</div></div>
+<div class="grid">
+<div class="card span3"><div class="tiny">SOLVES</div><div class="metric" id="homeSolves">0</div><div class="tiny">總還原次數</div></div>
+<div class="card span3"><div class="tiny">BEST TIME</div><div class="metric" id="homeBest">—</div><div class="tiny">個人最佳</div></div>
+<div class="card span3"><div class="tiny">AVERAGE 5</div><div class="metric" id="homeAo5">—</div><div class="tiny">最近五次平均</div></div>
+<div class="card span3"><div class="tiny">AVERAGE 12</div><div class="metric" id="homeAo12">—</div><div class="tiny">最近十二次平均</div></div>
+<div class="card span7"><h3>快速開始</h3><div class="row"><button onclick="showPage('timerPage')">◷ 開始計時</button><button class="secondary" onclick="showPage('scramblePage')">⤨ 產生打亂</button><button class="secondary" onclick="showPage('algPage')">▤ 查詢公式</button></div><p class="muted">提示：計時器支援 Space 鍵。按住空白鍵準備，放開開始。</p></div>
+<div class="card span5"><h3>你的訓練目標</h3><div class="metric" style="font-size:22px">CONSISTENCY</div><p class="muted">穩定練習比偶爾一次極速更重要。記錄每次成績，觀察長期進步。</p><span class="pill">LEARN · PRACTICE · IMPROVE</span></div>
+</div>
+</section>
+
+<section id="timerPage" class="page">
+<div class="eyebrow">SPEED TRAINING</div><h1 class="heading">魔方計時器</h1><p class="sub">按住 Space 準備，放開開始；再按 Space 停止並保存成績。</p>
+<div class="card">
+<div class="scramble" id="timerScramble"></div>
+<div class="timer-box"><div id="timerDisplay" class="timer">0.00</div><div class="row timer-actions"><button id="timerStart" onclick="toggleTimer()">開始 / 停止</button><button class="secondary" onclick="newScramble()">新打亂</button><button class="ghost" onclick="resetTimer()">重設</button></div><div class="hint" id="timerHint">SPACE 開始　·　計時結束後自動保存</div></div>
+</div>
+<div class="card" style="margin-top:15px"><div class="row between"><h3>最近紀錄</h3><button class="ghost" onclick="showPage('statsPage')">查看全部 →</button></div><div class="table-wrap"><table><thead><tr><th>#</th><th>時間</th><th>打亂公式</th><th>操作</th></tr></thead><tbody id="recentRows"></tbody></table></div></div>
+</section>
+
+<section id="scramblePage" class="page">
+<div class="eyebrow">RANDOM STATE</div><h1 class="heading">打亂公式產生器</h1><p class="sub">產生練習用隨機轉動序列。</p>
+<div class="card"><div class="row"><label>魔方種類　<select id="scrambleType"><option value="3">三階 3×3</option><option value="2">二階 2×2</option><option value="4">四階 4×4</option></select></label><button onclick="generateScramble()">產生新公式</button><button class="secondary" onclick="copyScramble()">複製公式</button></div><div id="bigScramble" class="scramble" style="font-size:22px;margin:35px auto"></div><div class="tiny" id="scrambleNote" style="text-align:center">三階隨機轉動序列</div></div>
+</section>
+
+<section id="algPage" class="page">
+<div class="eyebrow">ALGORITHM LIBRARY</div><h1 class="heading">公式資料庫</h1><p class="sub">整理 CFOP 常用公式。可搜尋公式名稱或轉動符號。</p>
+<div class="card"><div class="row"><input id="algSearch" placeholder="搜尋：T Perm、F2L、R U R'..." oninput="renderAlgs()" style="flex:1;min-width:180px"><select id="algFilter" onchange="renderAlgs()"><option value="全部">全部分類</option><option>F2L</option><option>OLL</option><option>PLL</option><option>基礎</option></select></div><div id="algList" style="margin-top:15px"></div></div>
+</section>
+
+<section id="statsPage" class="page">
+<div class="eyebrow">PERFORMANCE DATA</div><h1 class="heading">成績分析</h1><p class="sub">分析你的練習紀錄，追蹤速度變化。</p>
+<div class="grid">
+<div class="card span3"><div class="tiny">TOTAL SOLVES</div><div class="metric" id="statTotal">0</div></div>
+<div class="card span3"><div class="tiny">PERSONAL BEST</div><div class="metric" id="statBest">—</div></div>
+<div class="card span3"><div class="tiny">AO5</div><div class="metric" id="statAo5">—</div></div>
+<div class="card span3"><div class="tiny">AO12</div><div class="metric" id="statAo12">—</div></div>
+<div class="card span8"><h3>最近成績趨勢</h3><canvas id="trend" class="chart" width="700" height="180"></canvas><div class="tiny">顯示最近 20 次紀錄（秒）；數值越低代表越快。</div></div>
+<div class="card span4"><h3>練習概況</h3><div id="statsBars"></div></div>
+<div class="card span12"><div class="row between"><h3>完整紀錄</h3><button class="danger" onclick="clearRecords()">清除全部紀錄</button></div><div class="table-wrap"><table><thead><tr><th>#</th><th>時間</th><th>日期</th><th>打亂公式</th><th>操作</th></tr></thead><tbody id="allRows"></tbody></table></div></div>
+</div>
+</section>
+
+<section id="cubePage" class="page">
+<div class="eyebrow">INTERACTIVE MODEL</div><h1 class="heading">3D 魔方展示</h1><p class="sub">拖曳畫面旋轉視角，使用方向按鈕調整觀察角度。</p>
+<div class="card"><div id="cubeStage"><div class="cube" id="cube"><div class="face front"></div><div class="face back"></div><div class="face right"></div><div class="face left"></div><div class="face top"></div><div class="face bottom"></div></div></div><div class="row" style="justify-content:center"><button class="secondary" onclick="rotateCube(-25,0)">←</button><button class="secondary" onclick="rotateCube(25,0)">→</button><button class="secondary" onclick="rotateCube(0,-25)">↑</button><button class="secondary" onclick="rotateCube(0,25)">↓</button><button class="ghost" onclick="resetCube()">重設視角</button></div><p class="tiny" style="text-align:center">此為 3D 視角展示模型，可旋轉觀察六面；不是完整物理還原模擬器。</p></div>
+</section>
+
+<section id="learnPage" class="page">
+<div class="eyebrow">PRACTICE ZONE</div><h1 class="heading">練習中心</h1><p class="sub">將完整還原拆成小目標，逐步提升熟練度。</p>
+<div class="grid">
+<div class="card span6"><span class="pill">STAGE 01</span><h3 style="margin-top:12px">Cross 十字</h3><p class="muted">練習底層十字的觀察與規劃，嘗試在開始前先找出四個邊塊的位置。</p><div class="lesson"><b>訓練目標</b><p>減少轉動步數，練習預先觀察。</p></div><button class="secondary" onclick="practiceTip('Cross')">開始練習</button></div>
+<div class="card span6"><span class="pill">STAGE 02</span><h3 style="margin-top:12px">F2L</h3><p class="muted">同時配對角塊與邊塊，再將一組角邊送入對應槽位。</p><div class="lesson"><b>訓練目標</b><p>熟悉基本插入與不同情況的處理。</p></div><button class="secondary" onclick="practiceTip('F2L')">開始練習</button></div>
+<div class="card span6"><span class="pill">STAGE 03</span><h3 style="margin-top:12px">OLL</h3><p class="muted">完成頂層朝向，觀察頂面圖案並辨認對應公式。</p><div class="lesson"><b>訓練目標</b><p>先學 2-look OLL，再逐步擴充完整公式。</p></div><button class="secondary" onclick="practiceTip('OLL')">開始練習</button></div>
+<div class="card span6"><span class="pill">STAGE 04</span><h3 style="margin-top:12px">PLL</h3><p class="muted">完成最後一層位置排列，練習辨認與執行 PLL。</p><div class="lesson"><b>訓練目標</b><p>熟悉辨認特徵，維持穩定節奏。</p></div><button class="secondary" onclick="practiceTip('PLL')">開始練習</button></div>
+<div class="card span12" id="practiceOutput"><h3>今日練習建議</h3><p class="muted">選擇上方訓練項目，查看練習方法。</p></div>
+</div>
+</section>
+
+<section id="wikiPage" class="page">
+<div class="eyebrow">CUBE KNOWLEDGE</div><h1 class="heading">魔方百科</h1><p class="sub">認識不同種類、品牌與速解術語。</p>
+<div class="grid">
+<div class="card span4"><div style="font-size:35px">🧊</div><h3>三階魔方 3×3</h3><p class="muted">最經典的競速魔方，共有六個面，是速解入門與競賽的主要項目。</p><span class="tag">WCA EVENT</span></div>
+<div class="card span4"><div style="font-size:35px">⬜</div><h3>二階魔方 2×2</h3><p class="muted">只有角塊的魔方，體積小，適合練習快速觀察與轉動。</p></div>
+<div class="card span4"><div style="font-size:35px">🔷</div><h3>四階魔方 4×4</h3><p class="muted">中心與邊塊需要先配對，常見解法包含降階法。</p></div>
+<div class="card span6"><h3>常見品牌</h3><div class="algorithm"><b>GAN</b><span class="muted">磁力系統、旗艦速解產品</span></div><div class="algorithm"><b>MoYu 魔域</b><span class="muted">多系列競速魔方</span></div><div class="algorithm"><b>QiYi 奇藝</b><span class="muted">入門至進階產品</span></div><div class="algorithm"><b>YJ 永駿</b><span class="muted">多種類型與價位</span></div></div>
+<div class="card span6"><h3>常見術語</h3><div class="algorithm"><b>PB</b><span class="muted">Personal Best，個人最佳</span></div><div class="algorithm"><b>Ao5 / Ao12</b><span class="muted">五次／十二次平均</span></div><div class="algorithm"><b>CFOP</b><span class="muted">Cross、F2L、OLL、PLL</span></div><div class="algorithm"><b>DNF</b><span class="muted">Did Not Finish，未完成</span></div><div class="algorithm"><b>＋2</b><span class="muted">成績加兩秒的判定</span></div></div>
+<div class="card span12"><h3>轉動符號速查</h3><div class="grid"><div class="span3"><b>R</b><p class="muted">右面順時針</p></div><div class="span3"><b>U</b><p class="muted">上面順時針</p></div><div class="span3"><b>F</b><p class="muted">前面順時針</p></div><div class="span3"><b>R'</b><p class="muted">右面逆時針</p></div><div class="span3"><b>U2</b><p class="muted">上面轉 180°</p></div><div class="span3"><b>Rw</b><p class="muted">右側兩層一起轉</p></div><div class="span3"><b>M</b><p class="muted">中間層轉動</p></div><div class="span3"><b>x / y / z</b><p class="muted">整顆魔方旋轉</p></div></div></div>
+</div>
+</section>
+<footer>CUBE WORLD · LEARN · PRACTICE · IMPROVE<br>Personal speedcubing workspace</footer>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const moves=["R","L","U","D","F","B"];
+let records=JSON.parse(localStorage.getItem("cubeWorldRecords")||"[]");
+let currentScramble="",running=false,startAt=0,elapsed=0,tick=null,ready=false,holdStart=0,cubeX=-25,cubeY=-35;
+function save(){localStorage.setItem("cubeWorldRecords",JSON.stringify(records));updateAll()}
+function fmt(n){return Number(n).toFixed(2)+"s"}
+function avg(arr){if(arr.length<5&&arr.length===0)return null;let a=[...arr];if(a.length>=5){a.sort((x,y)=>x-y);a=a.slice(1,-1)}return a.reduce((s,v)=>s+v,0)/a.length}
+function scramble(n=3){let out=[],prev="",prevAxis="";let faces=n===2?["R","U","F"]:moves;let len=n===4?40:n===2?11:20;for(let i=0;i<len;i++){let face;do{face=faces[Math.floor(Math.random()*faces.length)]}while(face===prev||"RL".includes(face)&&"RL".includes(prev)&&face!==prev||"UD".includes(face)&&"UD".includes(prev)&&face!==prev||"FB".includes(face)&&"FB".includes(prev)&&face!==prev);prev=face;let suffix=["","'","2"][Math.floor(Math.random()*3)];let wide=n===4&&Math.random()<.35?"w":"";out.push(face+wide+suffix)}return out.join(" ")}
+function newScramble(){currentScramble=scramble(3);$("timerScramble").textContent=currentScramble;$("timerHint").textContent="SPACE 開始　·　計時結束後自動保存"}
+function generateScramble(){let n=+$("scrambleType").value;currentScramble=scramble(n);$("bigScramble").textContent=currentScramble;$("scrambleNote").textContent=n+"×"+n+" 隨機轉動序列"}
+function copyScramble(){navigator.clipboard?.writeText(currentScramble||$("bigScramble").textContent).then(()=>{$("scrambleNote").textContent="已複製公式"}).catch(()=>{$("scrambleNote").textContent="請手動選取並複製公式"})}
+function toggleTimer(){if(!running){running=true;ready=false;startAt=performance.now();$("timerDisplay").classList.remove("ready");$("timerHint").textContent="計時中… 再按 SPACE 停止";tick=setInterval(()=>{$("timerDisplay").textContent=((performance.now()-startAt)/1000).toFixed(2)},20)}else{elapsed=(performance.now()-startAt)/1000;clearInterval(tick);running=false;$("timerDisplay").textContent=fmt(elapsed).replace("s","");records.unshift({time:+elapsed.toFixed(2),scramble:currentScramble,date:new Date().toISOString()});save();newScramble();$("timerHint").textContent="成績已保存！按 SPACE 開始下一次"}}
+function resetTimer(){if(running){clearInterval(tick);running=false}elapsed=0;$("timerDisplay").textContent="0.00";$("timerHint").textContent="SPACE 開始　·　計時結束後自動保存"}
+document.addEventListener("keydown",e=>{if(e.code!=="Space"||e.repeat||["INPUT","TEXTAREA","SELECT"].includes(document.activeElement.tagName))return;e.preventDefault();if(!running){holdStart=Date.now();ready=true;$("timerDisplay").classList.add("ready");$("timerHint").textContent="準備中… 放開 SPACE 開始"}else toggleTimer()});
+document.addEventListener("keyup",e=>{if(e.code!=="Space"||!ready)return;ready=false;if(Date.now()-holdStart>=250)toggleTimer();else{$("timerDisplay").classList.remove("ready");toggleTimer()}});
+$("timerStart").addEventListener("click",()=>{ready=false;toggleTimer()});
+function showPage(id){document.querySelectorAll(".page").forEach(p=>p.classList.toggle("active",p.id===id));document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===id));if(id==="statsPage")drawChart();window.scrollTo({top:0,behavior:"smooth"})}
+document.querySelectorAll(".nav").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function updateAll(){let times=records.map(r=>r.time),best=times.length?Math.min(...times):null,a5=times.length>=5?avg(times.slice(0,5)):null,a12=times.length>=12?avg(times.slice(0,12)):null;
+$("homeSolves").textContent=records.length;$("homeBest").textContent=best===null?"—":fmt(best);$("homeAo5").textContent=a5===null?"—":fmt(a5);$("homeAo12").textContent=a12===null?"—":fmt(a12);
+$("statTotal").textContent=records.length;$("statBest").textContent=best===null?"—":fmt(best);$("statAo5").textContent=a5===null?"—":fmt(a5);$("statAo12").textContent=a12===null?"—":fmt(a12);
+let rows=records.slice(0,8).map((r,i)=>`<tr><td>${records.length-i}</td><td>${fmt(r.time)}</td><td title="${r.scramble}">${r.scramble.slice(0,34)}…</td><td><button class="ghost" onclick="deleteRecord(${i})">刪除</button></td></tr>`).join("")||'<tr><td colspan="4" class="empty">尚無紀錄，開始計時吧！</td></tr>';$("recentRows").innerHTML=rows;
+$("allRows").innerHTML=records.map((r,i)=>`<tr><td>${records.length-i}</td><td>${fmt(r.time)}</td><td>${new Date(r.date).toLocaleString("zh-TW")}</td><td title="${r.scramble}">${r.scramble}</td><td><button class="ghost" onclick="deleteRecord(${i})">刪除</button></td></tr>`).join("")||'<tr><td colspan="5" class="empty">尚無成績紀錄</td></tr>';
+$("statsBars").innerHTML=records.length?`<div class="metric">${records.length}</div><p class="muted">累積還原次數</p><div class="barrow"><span>最佳</span><div class="bar" style="width:100%"></div></div><div class="barrow"><span>最近</span><div class="bar" style="width:${Math.max(8,100*(records[0].time/(best||1)))}%"></div></div>`:'<p class="muted">完成計時後會顯示統計。</p>';drawChart()}
+function deleteRecord(i){records.splice(i,1);save()}
+function clearRecords(){if(confirm("確定清除所有成績紀錄？此操作無法復原。")){records=[];save()}}
+function drawChart(){let c=$("trend");if(!c)return;let ctx=c.getContext("2d"),w=c.width,h=c.height;ctx.clearRect(0,0,w,h);ctx.strokeStyle="#263650";ctx.lineWidth=1;for(let i=1;i<4;i++){let y=i*h/4;ctx.beginPath();ctx.moveTo(35,y);ctx.lineTo(w-10,y);ctx.stroke()}let a=records.slice(0,20).reverse();if(!a.length){ctx.fillStyle="#91a3bd";ctx.font="14px sans-serif";ctx.fillText("完成計時後顯示成績趨勢",w/2-100,h/2);return}let min=Math.min(...a.map(x=>x.time)),max=Math.max(...a.map(x=>x.time));if(max===min)max=min+1;ctx.strokeStyle="#42e5dc";ctx.lineWidth=3;ctx.beginPath();a.forEach((r,i)=>{let x=40+i*(w-60)/Math.max(1,a.length-1),y=12+(max-r.time)/(max-min)*(h-35);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();a.forEach((r,i)=>{let x=40+i*(w-60)/Math.max(1,a.length-1),y=12+(max-r.time)/(max-min)*(h-35);ctx.fillStyle="#54a8ff";ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill()})}
+const algs=[
+["基礎","Sexy Move","R U R' U'"],["基礎","Sledgehammer","R' F R F'"],["基礎","反向 Sexy Move","U R U' R'"],
+["F2L","右手基本插入","U R U' R'"],["F2L","左手基本插入","U' L' U L"],["F2L","右手觸發","R U R'"],["F2L","左手觸發","L' U' L"],
+["OLL","Sune","R U R' U R U2 R'"],["OLL","Anti-Sune","R U2 R' U' R U' R'"],["OLL","小魚型變化","R U2 R' U' R U' R'"],
+["PLL","T Perm","R U R' U' R' F R2 U' R' U' R U R' F'"],["PLL","Ua Perm","R U' R U R U R U' R' U' R2"],["PLL","Ub Perm","R2 U R U R' U' R' U' R' U R'"],["PLL","H Perm","M2 U M2 U2 M2 U M2"],["PLL","Z Perm","M2 U M2 U M' U2 M2 U2 M' U2"]
+];
+function renderAlgs(){let q=$("algSearch").value.toLowerCase(),f=$("algFilter").value;let list=algs.filter(a=>(f==="全部"||a[0]===f)&&a.join(" ").toLowerCase().includes(q));$("algList").innerHTML=list.map(a=>`<div class="algorithm"><div><span class="tag">${a[0]}</span> <b style="margin-left:7px">${a[1]}</b><div class="formula" style="margin-top:5px">${a[2]}</div></div><button class="ghost" onclick="navigator.clipboard?.writeText('${a[2]}')">複製</button></div>`).join("")||'<div class="empty">找不到符合的公式</div>'}
+function rotateCube(dx,dy){cubeY+=dx;cubeX+=dy;$("cube").style.transform=`rotateX(${cubeX}deg) rotateY(${cubeY}deg)`}
+function resetCube(){cubeX=-25;cubeY=-35;$("cube").style.transform=`rotateX(${cubeX}deg) rotateY(${cubeY}deg)`}
+let dragging=false,lastX=0,lastY=0;const stage=$("cubeStage");stage.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture(e.pointerId)});stage.addEventListener("pointermove",e=>{if(!dragging)return;rotateCube((e.clientX-lastX)*.7,(lastY-e.clientY)*.7);lastX=e.clientX;lastY=e.clientY});stage.addEventListener("pointerup",()=>dragging=false);stage.addEventListener("pointercancel",()=>dragging=false);
+const faceColors=["#f4f6fb","#e84343","#21b96b","#f5d442","#ff8b27","#3287f5"];document.querySelectorAll(".face").forEach((f,fi)=>{for(let i=0;i<9;i++){let s=document.createElement("div");s.className="sticker";s.style.background=faceColors[fi];f.appendChild(s)}});
+function practiceTip(stage){let tips={Cross:"先觀察四個邊塊的位置與方向。嘗試在轉動前規劃好十字，完成後檢查側面中心顏色是否對齊。",F2L:"每次專注一組角塊與邊塊。先辨認配對關係，再練習右手與左手插入，避免不必要的整顆旋轉。",OLL:"先從 2-look OLL 開始，將頂層邊塊朝向與角塊朝向分開練習。",PLL:"先練習辨認特徵明顯的排列，再配合公式庫熟悉手順。練習時保持轉動節奏穩定。"};$("practiceOutput").innerHTML=`<h3>${stage} 練習指引</h3><p class="muted">${tips[stage]}</p><button class="secondary" onclick="showPage('algPage')">前往公式資料庫</button>`}
+function initCube(){document.querySelectorAll(".face").forEach(f=>f.innerHTML="");let colors=["#f4f6fb","#e84343","#21b96b","#f5d442","#ff8b27","#3287f5"];document.querySelectorAll(".face").forEach((f,fi)=>{for(let i=0;i<9;i++){let s=document.createElement("div");s.className="sticker";s.style.background=colors[fi];f.appendChild(s)}})}
+newScramble();generateScramble();renderAlgs();initCube();updateAll();
+</script>
+</body>
+</html>
