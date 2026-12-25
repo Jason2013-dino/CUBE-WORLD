@@ -119,14 +119,14 @@ twisty-player::part(canvas){border-radius:14px}
 <section class="page" id="page-solver">
 <div class="section-head" style="margin-top:0"><div><h2>AI 魔方還原</h2><span>直接填色・轉層動畫・逐步還原</span></div></div><p class="solver-intro">同一顆魔方直接完成填色與解算，每 90° 使用相同動畫時間。</p>
 <div class="layout">
-<section class="card"><h2>魔方顏色輸入</h2>
+<section class="card"><h2>魔方顏色輸入</h2><label class="speed"><span>魔方階數</span><select id="ai-order"><option value="3" selected>三階 3×3</option><option value="2">二階 2×2</option></select></label>
 <div class="stage"><span class="stage-label" id="ai-stageLabel">點擊填色 · 拖曳旋轉</span><canvas id="ai-cube" tabindex="0" aria-label="可旋轉及填色的三階魔方"></canvas></div>
 <div class="cube-tools"><button class="btn" id="ai-viewReset">重設視角</button><button class="btn" id="ai-viewBack">看另一側</button><button class="btn" id="ai-zoomOut" aria-label="縮小">−</button><button class="btn" id="ai-zoomIn" aria-label="放大">+</button></div>
 <div class="muted">先選顏色，再點擊貼紙。拖曳可旋轉視角，包含背面及底面。</div>
 <div class="palette" id="ai-palette" aria-label="選擇顏色"></div><div class="counts" id="ai-counts"></div>
 <div class="toolbar"><button class="btn" id="ai-sample">載入亂序測試</button><button class="btn" id="ai-solved">完成狀態</button><button class="btn" id="ai-clear">清空重填</button></div>
 <button class="btn primary solve" id="ai-solve">檢查並開始解算</button>
-<p class="test-note muted">可先使用「載入亂序測試」檢驗動畫；自訂顏色的解算需要網路載入 cube.js。</p>
+<p class="test-note muted">可先使用「載入亂序測試」檢驗動畫。三階解算需要網路；二階解算可離線運作。</p>
 </section>
 <section class="card"><h2>還原步驟</h2><div class="notice" id="ai-status" role="status" aria-live="polite">請填入六面顏色，或載入亂序測試。</div>
 <div id="ai-current" class="current">—</div><div id="ai-step" class="muted">步驟 0 / 0</div><div class="progress"><i id="ai-progress"></i></div>
@@ -234,7 +234,9 @@ upgrade3D();
 const $=id=>document.getElementById("ai-"+id);
 const NAMES={W:"白",Y:"黃",R:"紅",O:"橘",B:"藍",G:"綠"};
 const PALETTE={W:"#f0f3fa",Y:"#f9d626",R:"#ec3a4d",O:"#ff8a29",B:"#267df2",G:"#18bc6b"};
-const ORDER="URFDLB", SOLVED=Array.from(ORDER).map(x=>x.repeat(9)).join("");
+const ORDER="URFDLB";let cubeN=3;
+const solvedFacelets=()=>Array.from(ORDER).map(x=>x.repeat(cubeN*cubeN)).join("");
+const SOLVED=Array.from(ORDER).map(x=>x.repeat(9)).join(""); // legacy 3x3 reference
 const DEFAULT={U:"W",R:"R",F:"G",D:"Y",L:"O",B:"B"};
 const NORMAL={U:[0,1,0],R:[1,0,0],F:[0,0,1],D:[0,-1,0],L:[-1,0,0],B:[0,0,-1]};
 const AXIS={R:[0,1],L:[0,-1],U:[1,1],D:[1,-1],F:[2,1],B:[2,-1]};
@@ -243,40 +245,89 @@ function rot(v,axis,a){const c=Math.cos(a),s=Math.sin(a),[x,y,z]=v;return axis==
 function rint(v){return v.map(x=>Math.round(x)||0)}
 function facePos(f,i){let r=Math.floor(i/3),c=i%3;switch(f){case"U":return[c-1,1,r-1];case"R":return[1,1-r,1-c];case"F":return[c-1,1-r,1];case"D":return[c-1,-1,1-r];case"L":return[-1,1-r,c-1];case"B":return[1-c,1-r,-1]}}
 function key(v){return v.join(",")}
-const SLOTS=[];for(const f of ORDER)for(let i=0;i<9;i++)SLOTS.push({f,i,p:facePos(f,i),n:NORMAL[f]});
-const SLOT_INDEX=new Map(SLOTS.map((s,i)=>[key(s.p)+"|"+key(s.n),i]));
+let SLOTS=[],SLOT_INDEX=new Map();
+const CORNER_FACE_INDICES=[0,2,6,8];
+function updateSlots(){SLOTS=[];for(const f of ORDER)for(let i=0;i<cubeN*cubeN;i++){const j=cubeN===2?CORNER_FACE_INDICES[i]:i;SLOTS.push({f,i,p:facePos(f,j),n:NORMAL[f]})}SLOT_INDEX=new Map(SLOTS.map((s,i)=>[key(s.p)+"|"+key(s.n),i]))}
+updateSlots();
 const FACES=Object.values(NORMAL);
-function makeCube(stickers){let pieces=[];for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){const p=[x,y,z],surfaces=FACES.map(n=>({n:n.slice(),color:dot(p,n)===1?(stickers?stickers[SLOT_INDEX.get(key(p)+"|"+key(n))]:null):null,outer:dot(p,n)===1}));pieces.push({id:pieces.length,p,surfaces})}return pieces}
-function getStickers(pieces){let res=Array(54).fill(null);for(const p of pieces)for(const s of p.surfaces)if(s.outer){const at=SLOT_INDEX.get(key(p.p)+"|"+key(s.n));if(at===undefined)throw Error("貼紙座標錯誤");res[at]=s.color}return res}
+function makeCube(stickers){let pieces=[];const coords=cubeN===2?[-1,1]:[-1,0,1];for(const x of coords)for(const y of coords)for(const z of coords){const p=[x,y,z],surfaces=FACES.map(n=>({n:n.slice(),color:dot(p,n)===1?(stickers?stickers[SLOT_INDEX.get(key(p)+"|"+key(n))]:null):null,outer:dot(p,n)===1}));pieces.push({id:pieces.length,p,surfaces})}return pieces}
+function getStickers(pieces){let res=Array(6*cubeN*cubeN).fill(null);for(const p of pieces)for(const s of p.surfaces)if(s.outer){const at=SLOT_INDEX.get(key(p.p)+"|"+key(s.n));if(at===undefined)throw Error("貼紙座標錯誤");res[at]=s.color}return res}
 function parse(m){if(!/^[URFDLB](?:2|')?$/.test(m))throw Error("不支援的轉動："+m);const [axis,layer]=AXIS[m[0]];return{axis,layer,direction:-layer*(m.endsWith("'")?-1:1),turns:m.endsWith("2")?2:1}}
 function quarter(pieces,m){const t=parse(m);for(const p of pieces)if(p.p[t.axis]===t.layer){p.p=rint(rot(p.p,t.axis,t.direction*Math.PI/2));for(const s of p.surfaces)s.n=rint(rot(s.n,t.axis,t.direction*Math.PI/2))}}
 function apply(pieces,m){let t=parse(m);for(let i=0;i<t.turns;i++)quarter(pieces,m)}
 function inverse(m){return m.endsWith("2")?m:m.endsWith("'")?m[0]:m+"'"}
 function invert(seq){return seq.slice().reverse().map(inverse)}
-function facelets(stickers){const centers={};for(let i=0;i<6;i++){const c=stickers[i*9+4];if(!c||centers[c])throw Error("六個中心色必須填入六種不同顏色。");centers[c]=ORDER[i]}for(const c of Object.keys(PALETTE))if(stickers.filter(x=>x===c).length!==9)throw Error(NAMES[c]+"色必須剛好 9 格。");return stickers.map(c=>centers[c]).join("")}
-function fromDefault(){return Array.from(SOLVED).map(c=>DEFAULT[c])}
+function facelets(stickers){if(cubeN===2)return twoFacelets(stickers);const centers={};for(let i=0;i<6;i++){const c=stickers[i*9+4];if(!c||centers[c])throw Error("六個中心色必須填入六種不同顏色。");centers[c]=ORDER[i]}for(const c of Object.keys(PALETTE))if(stickers.filter(x=>x===c).length!==9)throw Error(NAMES[c]+"色必須剛好 9 格。");return stickers.map(c=>centers[c]).join("")}
+function fromDefault(){return Array.from(solvedFacelets()).map(c=>DEFAULT[c])}
 // Validate using Kociemba's standard URFDLB cubie definition, independently of the renderer.
 const CORNERS=[[8,9,20],[6,18,38],[0,36,47],[2,45,11],[29,26,15],[27,44,24],[33,53,42],[35,17,51]];
 const CC=["URF","UFL","ULB","UBR","DFR","DLF","DBL","DRB"];
 const EDGES=[[5,10],[7,19],[3,37],[1,46],[32,16],[28,25],[30,43],[34,52],[23,12],[21,41],[50,39],[48,14]];
 const EC=["UR","UF","UL","UB","DR","DF","DL","DB","FR","FL","BL","BR"];
 function parity(p){let n=0;p.forEach((x,i)=>p.slice(i+1).forEach(y=>{if(x>y)n++}));return n%2}
-function verify(f){if(f.length!==54)throw Error("貼紙數量錯誤。");let cp=[],ep=[],co=0,eo=0;
+function verify(f){if(cubeN===2){cornerState(f,TWO_CORNERS,true);return true}if(f.length!==54)throw Error("貼紙數量錯誤。");let cp=[],ep=[],co=0,eo=0;
 for(const c of CORNERS){let vals=c.map(i=>f[i]);let j=vals.findIndex(x=>x==="U"||x==="D");if(j<0)throw Error("角塊顏色組合不合法。");let a=CC.findIndex(x=>x[0]===vals[j]&&x[1]===vals[(j+1)%3]&&x[2]===vals[(j+2)%3]);if(a<0||cp.includes(a))throw Error("角塊顏色或重複位置不合法。");cp.push(a);co+=j}
 for(const e of EDGES){let a=e.map(i=>f[i]).join("");let j=EC.indexOf(a),flip=0;if(j<0){j=EC.indexOf(a[1]+a[0]);flip=1}if(j<0||ep.includes(j))throw Error("棱塊顏色或重複位置不合法。");ep.push(j);eo+=flip}
 if(co%3)throw Error("角塊扭轉不合法。");if(eo%2)throw Error("棱塊翻轉不合法。");if(parity(cp)!==parity(ep))throw Error("棱角排列奇偶性不合法。");return true}
+const TWO_CORNERS=CORNERS.map(c=>c.map(i=>Math.floor(i/9)*4+CORNER_FACE_INDICES.indexOf(i%9)));
+function cornerState(f,table,anchor=false){
+ if(f.length!==24)throw Error("二階必須填滿 24 格。");let cp=[],co=[];
+ for(const c of table){const vals=c.map(i=>f[i]),j=vals.findIndex(x=>x==="U"||x==="D");if(j<0)throw Error("角塊顏色組合不合法。");const a=CC.findIndex(x=>x[0]===vals[j]&&x[1]===vals[(j+1)%3]&&x[2]===vals[(j+2)%3]);if(a<0||cp.includes(a))throw Error("角塊顏色或重複位置不合法。");cp.push(a);co.push(j)}
+ if(co.reduce((a,b)=>a+b,0)%3)throw Error("角塊扭轉不合法。");
+ if(anchor&&(cp[6]!==6||co[6]!==0))throw Error("二階參考角塊不正確。");return{cp,co}
+}
+function twoFacelets(stickers){
+ if(stickers.length!==24)throw Error("二階必須填滿 24 格。");
+ const colors=Object.keys(PALETTE);for(const c of colors)if(stickers.filter(x=>x===c).length!==4)throw Error(NAMES[c]+"色必須剛好 4 格。");
+ const adj=Object.fromEntries(colors.map(c=>[c,new Set()]));
+ for(const corner of TWO_CORNERS){const vals=corner.map(i=>stickers[i]);if(new Set(vals).size!==3)throw Error("同一角塊不能有重複顏色。");for(const a of vals)for(const b of vals)if(a!==b)adj[a].add(b)}
+ const opposite={};for(const c of colors){const choices=colors.filter(x=>x!==c&&!adj[c].has(x));if(choices.length!==1||adj[c].size!==4)throw Error("角塊顏色組合不合法，請檢查相對面顏色。");opposite[c]=choices[0]}
+ const [d,b,l]=TWO_CORNERS[6].map(i=>stickers[i]),map={[d]:"D",[b]:"B",[l]:"L",[opposite[d]]:"U",[opposite[b]]:"F",[opposite[l]]:"R"};
+ if(Object.keys(map).length!==6)throw Error("參考角塊顏色不合法。");
+ return stickers.map(c=>map[c]).join("")
+}
+function twoMoveDefs(){const moves=["R","R2","R'","U","U2","U'","F","F2","F'"];return moves.map(move=>{const p=makeCube(fromDefault());apply(p,move);return{move,...cornerState(facelets(getStickers(p)),TWO_CORNERS,true)}})}
+// 2x2 uses its eight corner cubies; DBL is the reference corner.
+// The R/U/F move group fixes DBL, leaving 7! * 3^6 possible states.
+function solveTwoCorners(state,defs){
+ const free=[0,1,2,3,4,5,7],idx=new Map(free.map((v,i)=>[v,i])),fact=[1,1,2,6,24,120,720,5040];
+ const P=5040,T=729,M=9;
+ const names=defs.map(d=>d.move);
+ const maps=defs.map(d=>free.map(i=>idx.get(d.cp[i]))),tw=defs.map(d=>free.map(i=>d.co[i]));
+ const permCode=a=>{let n=0;for(let i=0;i<7;i++){let k=0;for(let j=i+1;j<7;j++)if(a[j]<a[i])k++;n+=k*fact[6-i]}return n};
+ const permDecode=n=>{let bag=[0,1,2,3,4,5,6],a=[];for(let i=0;i<7;i++){let f=fact[6-i],k=Math.floor(n/f);n%=f;a.push(bag.splice(k,1)[0])}return a};
+ const twistCode=a=>{let n=0;for(let i=0;i<6;i++)n=n*3+a[i];return n};
+ const twistDecode=n=>{let a=Array(7).fill(0),sum=0;for(let i=5;i>=0;i--){a[i]=n%3;sum+=a[i];n=Math.floor(n/3)}a[6]=(3-sum%3)%3;return a};
+ if(state.cp[6]!==6||state.co[6]!==0)throw Error("二階參考角塊不正確。");
+ const startP=permCode(free.map(i=>idx.get(state.cp[i]))),startT=twistCode(free.map(i=>state.co[i])),start=startP*T+startT;
+ if(!start)return [];
+ const pt=new Uint16Array(P*M),tt=new Uint16Array(T*M);
+ for(let i=0;i<P;i++){const a=permDecode(i);for(let m=0;m<M;m++)pt[i*M+m]=permCode(maps[m].map(j=>a[j]))}
+ for(let i=0;i<T;i++){const a=twistDecode(i);for(let m=0;m<M;m++)tt[i*M+m]=twistCode(maps[m].map((j,k)=>(a[j]+tw[m][k])%3))}
+ // Search all reachable coordinates from the identity. Distances are in face turns.
+ const dist=new Uint8Array(P*T);dist[0]=1;const q=new Uint32Array(P*T);q[0]=0;let head=0,tail=1;
+ while(head<tail&&!dist[start]){
+  const v=q[head++],p=Math.floor(v/T),t=v%T,depth=dist[v]+1;
+  for(let m=0;m<M;m++){const w=pt[p*M+m]*T+tt[t*M+m];if(!dist[w]){dist[w]=depth;q[tail++]=w}}
+ }
+ if(!dist[start])throw Error("無法還原此二階魔方。");
+ let v=start,out=[];
+ while(v){const p=Math.floor(v/T),t=v%T;let found=false;for(let m=0;m<M;m++){let w=pt[p*M+m]*T+tt[t*M+m];if(dist[w]&&dist[w]===dist[v]-1){out.push(names[m]);v=w;found=true;break}}if(!found)throw Error("二階解算路徑驗證失敗。")}
+ return out;
+}
+
 let pieces=makeCube(),sel="W",yaw=-.62,pitch=.48,zoom=1;
 const MOVE_GAP_MS=200;
 let solution=[],expected=[],index=0,job=null,playing=false,paused=false,speed=1,last=0,raf=0,gapUntil=0,solving=false,epoch=0,worker=null,watchdog=null,initial=null,known=null;
 const canvas=$("cube"),ctx=canvas.getContext("2d");let hit=[],size={w:1,h:1,dpr:1};
 function view(v){return rot(rot(v,1,yaw),0,pitch)}
-function project(v){const t=view(v),scale=Math.min(size.w,size.h)*.185*zoom;return{x:size.w/2+t[0]*scale,y:size.h/2-t[1]*scale,z:t[2]}}
+function project(v){const t=view(v),scale=Math.min(size.w,size.h)*.185*zoom*(cubeN===2?1.5:1);return{x:size.w/2+t[0]*scale,y:size.h/2-t[1]*scale,z:t[2]}}
 function polygon(center,n,half,offset){const a=Math.abs(n[0])>.5?[0,1,0]:[1,0,0],b=[n[1]*a[2]-n[2]*a[1],n[2]*a[0]-n[0]*a[2],n[0]*a[1]-n[1]*a[0]],p=add(center,mul(n,offset));return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>add(add(p,mul(a,half*i)),mul(b,half*j)))}
 function path(points){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath()}
 function draw(){const {w,h,dpr}=size;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);hit=[];let faces=[];
 for(const p of pieces){const moving=job&&p.p[job.axis]===job.layer,theta=moving?job.direction*Math.PI/2*job.fraction:0;const transform=v=>moving?rot(v,job.axis,theta):v;
 for(const s of p.surfaces){const visible=view(transform(s.n))[2];if(visible<=.001)continue;
-const poly=polygon(p.p,s.n,.482,.482).map(transform).map(project),sticker=s.outer?polygon(p.p,s.n,.401,.488).map(transform).map(project):null;
+const center=cubeN===2?mul(p.p,.5):p.p;const poly=polygon(center,s.n,.482,.482).map(transform).map(project),sticker=s.outer?polygon(center,s.n,.401,.488).map(transform).map(project):null;
 faces.push({poly,sticker,depth:poly.reduce((x,y)=>x+y.z,0)/4,visible,s})}}
 faces.sort((a,b)=>a.depth-b.depth);
 for(const f of faces){path(f.poly);ctx.fillStyle="#0b111a";ctx.fill();ctx.strokeStyle="#202b39";ctx.lineWidth=.75;ctx.stroke();
@@ -295,7 +346,7 @@ function clearWorker(){if(worker)worker.terminate();worker=null;clearTimeout(wat
 function invalidate(){epoch++;clearWorker();solving=false;cancelAnimationFrame(raf);gapUntil=0;job=null;playing=false;paused=false;last=0;solution=[];expected=[];index=0;initial=null}
 function paintPalette(){for(const [c,v] of Object.entries(PALETTE)){let b=document.createElement("button");b.className="color";b.style.background=v;b.setAttribute("aria-label",NAMES[c]+"色");b.title=NAMES[c]+"色";b.dataset.color=c;b.onclick=()=>{sel=c;renderPalette()};$("palette").appendChild(b)}renderPalette()}
 function renderPalette(){for(const b of $("palette").children)b.setAttribute("aria-pressed",String(b.dataset.color===sel))}
-function render(){draw();const stickers=getStickers(pieces);$("counts").replaceChildren();for(const [c,v] of Object.entries(PALETTE)){let n=stickers.filter(x=>x===c).length,b=document.createElement("span");b.className="count"+(n===9?" ok":"");let d=document.createElement("i");d.className="dot";d.style.background=v;b.append(d,document.createTextNode(NAMES[c]+" "+n+"/9"));$("counts").append(b)}
+function render(){draw();const stickers=getStickers(pieces);$("counts").replaceChildren();for(const [c,v] of Object.entries(PALETTE)){let n=stickers.filter(x=>x===c).length,b=document.createElement("span");b.className="count"+(n===cubeN*cubeN?" ok":"");let d=document.createElement("i");d.className="dot";d.style.background=v;b.append(d,document.createTextNode(NAMES[c]+" "+n+"/"+(cubeN*cubeN)));$("counts").append(b)}
 $("step").textContent="步驟 "+index+" / "+solution.length+(job&&job.total===2?" · "+(job.part+1)+"/2 次 90°":"");
 $("progress").style.width=(solution.length?100*index/solution.length:0)+"%";
 $("current").textContent=job?job.move:(index<solution.length?solution[index]:(solution.length?"✓":"—"));
@@ -304,12 +355,12 @@ $("moves").replaceChildren();if(!solution.length){let x=document.createElement("
 $("prev").disabled=!!job||playing||solving||index===0;$("next").disabled=!!job||playing||solving||index>=solution.length;
 $("play").disabled=solving||!solution.length||(playing&&!paused)||(!!job&&!paused);$("play").textContent=paused?"▶ 繼續":"▶ 播放";
 $("pause").disabled=solving||paused||(!job&&!playing);$("restart").disabled=solving||!initial;
-$("solve").disabled=solving||!!job||playing;$("sample").disabled=solving;$("solved").disabled=solving;$("clear").disabled=solving;
+$("order").disabled=solving||!!job||playing;$("solve").disabled=solving||!!job||playing;$("sample").disabled=solving;$("solved").disabled=solving;$("clear").disabled=solving;
 }
 function setState(stickers,knownSolution=null){invalidate();pieces=makeCube(stickers);known=knownSolution;render()}
 const SAMPLE="R U F2 R2 U' L D B2 R' F U2 R2".split(" ");
-function loadSample(){let p=makeCube(fromDefault());SAMPLE.forEach(m=>apply(p,m));let s=getStickers(p);setState(s,{input:s.join(""),moves:invert(SAMPLE)});status("已載入合法亂序。先開始解算，完成後按「播放」測試完整動畫。")}
-function validateSolution(moves,input,external){const model=makeCube(getStickers(pieces));let out=[input];for(const m of moves){apply(model,m);out.push(facelets(getStickers(model)))}if(out.at(-1)!==SOLVED)throw Error("解算公式未能還原輸入狀態。");if(external&&JSON.stringify(out)!==JSON.stringify(external))throw Error("3D 幾何與解算器步驟不同，已停止。");return out}
+function loadSample(){const seq=cubeN===2?"R U F2 R2 U' F R' U2 F' R2".split(" "):SAMPLE;let p=makeCube(fromDefault());seq.forEach(m=>apply(p,m));let s=getStickers(p);setState(s,cubeN===2?null:{input:s.join(""),moves:invert(seq)});status("已載入合法亂序。先開始解算，完成後按「播放」測試完整動畫。")}
+function validateSolution(moves,input,external){const model=makeCube(getStickers(pieces));let out=[input];for(const m of moves){apply(model,m);out.push(facelets(getStickers(model)))}if(out.at(-1)!==solvedFacelets())throw Error("解算公式未能還原輸入狀態。");if(external&&JSON.stringify(out)!==JSON.stringify(external))throw Error("3D 幾何與解算器步驟不同，已停止。");return out}
 function acceptMoves(moves,input,external){expected=validateSolution(moves,input,external);solution=moves;initial=getStickers(pieces);index=0;solving=false;playing=false;paused=false;gapUntil=0;render();if(!moves.length){status("魔方已經完成。","good");return}status((known&&getStickers(pieces).join("")===known.input?"測試範例：已驗證逆向還原公式，":"解算成功，")+"共 "+moves.length+" 個公式步驟；請按「播放」開始還原。","good")}
 const workerSource=`
 self.onmessage=e=>{try{
@@ -324,7 +375,16 @@ self.onmessage=e=>{try{
  if(!c.isSolved())throw Error("解算結果驗證失敗");self.postMessage({moves,states});
 }catch(err){self.postMessage({error:err.message||String(err)})}};
 `;
-function solve(){if(solving||job||playing)return;try{const input=facelets(getStickers(pieces));verify(input);const savedKnown=known;invalidate();initial=getStickers(pieces);solving=true;render();if(input===SOLVED){acceptMoves([],input);return}
+const twoWorkerSource='self.onmessage=e=>{try{const moves=('+solveTwoCorners.toString()+')(e.data.state,e.data.defs);self.postMessage({moves})}catch(err){self.postMessage({error:err.message||String(err)})}}';
+function startTwoSolve(input){
+ status("正在計算二階魔方最佳還原公式…");const token=epoch,url=URL.createObjectURL(new Blob([twoWorkerSource],{type:"text/javascript"}));worker=new Worker(url);URL.revokeObjectURL(url);
+ const fail=message=>{if(token!==epoch)return;clearWorker();solving=false;render();status(message,"error")};
+ worker.onerror=()=>fail("二階解算器執行失敗。");worker.onmessage=e=>{if(token!==epoch)return;clearWorker();if(e.data.error){fail(e.data.error);return}try{acceptMoves(e.data.moves,input)}catch(err){fail(err.message)}};
+ watchdog=setTimeout(()=>fail("二階解算超時，請重試。"),90000);
+ worker.postMessage({state:cornerState(input,TWO_CORNERS,true),defs:twoMoveDefs()});
+}
+function solve(){if(solving||job||playing)return;yaw=-.62;pitch=.48;zoom=1;draw();try{const input=facelets(getStickers(pieces));verify(input);const savedKnown=known;invalidate();initial=getStickers(pieces);solving=true;render();if(input===solvedFacelets()){acceptMoves([],input);return}
+if(cubeN===2){startTwoSolve(input);return}
 if(savedKnown&&getStickers(pieces).join("")===savedKnown.input){acceptMoves(savedKnown.moves,input);return}
 status("正在載入 Kociemba 解算器並計算還原公式，首次使用可能需要數秒。");const token=epoch,url=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));worker=new Worker(url);URL.revokeObjectURL(url);
 const fail=message=>{if(token!==epoch)return;clearWorker();solving=false;render();status(message,"error")};
@@ -338,6 +398,8 @@ function waitBetweenMoves(ts){if(!playing||paused||job)return;if(ts>=gapUntil){g
 function startPlay(){if(!solution.length||solving||playing)return;if(paused&&job){paused=false;playing=true;last=0;render();raf=requestAnimationFrame(tick);return}if(job)return;if(index===solution.length){pieces=makeCube(initial);index=0}playing=true;paused=false;status("正在播放還原動畫。","good");begin(1)}
 function pause(){if(!job&&!playing)return;paused=true;playing=false;last=0;gapUntil=0;cancelAnimationFrame(raf);render();status("已暫停，可從目前角度繼續。")}
 function restart(){cancelAnimationFrame(raf);gapUntil=0;job=null;last=0;paused=false;playing=false;if(!initial)return;pieces=makeCube(initial);index=0;render();startPlay()}
+function changeOrder(n){if(n!==2&&n!==3)return;invalidate();cubeN=n;updateSlots();known=null;pieces=makeCube();yaw=-.62;pitch=.48;zoom=1;canvas.setAttribute("aria-label","可旋轉及填色的"+(n===2?"二":"三")+"階魔方");$("order").value=String(n);render();status("已切換至"+(n===2?"二階 2×2":"三階 3×3")+"，請填入六面顏色，或載入亂序測試。")}
+$("order").onchange=e=>changeOrder(Number(e.target.value));
 $("sample").onclick=loadSample;$("solved").onclick=()=>{setState(fromDefault());status("已載入完成狀態，可直接修改顏色。")};$("clear").onclick=()=>{setState(null);status("已清空所有顏色。")};$("solve").onclick=solve;$("prev").onclick=()=>{playing=false;begin(-1)};$("next").onclick=()=>{playing=false;begin(1)};$("play").onclick=startPlay;$("pause").onclick=pause;$("restart").onclick=restart;
 $("speed").onchange=e=>{speed=Number(e.target.value);$("timing").textContent=speed+"×：每 90° "+(.8/speed).toFixed(2)+" 秒；180° 總計 "+(1.6/speed+.2).toFixed(2)+" 秒（含中間停頓）；每次 90° 後停頓 0.20 秒。"};
 $("viewReset").onclick=()=>{yaw=-.62;pitch=.48;zoom=1;draw()};$("viewBack").onclick=()=>{yaw+=Math.PI;pitch=-pitch;draw()};$("zoomOut").onclick=()=>{zoom=Math.max(.65,zoom-.1);draw()};$("zoomIn").onclick=()=>{zoom=Math.min(1.35,zoom+.1);draw()};
