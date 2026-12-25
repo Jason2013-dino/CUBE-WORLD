@@ -1,232 +1,34 @@
-<!DOCTYPE html>
-<html lang="zh-Hant">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#070b14">
-<title>CUBE WORLD | The Ultimate Cubing Experience</title>
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#070b14"><title>CUBE WORLD | 魔方還原</title>
 <style>
-:root{--bg:#070b14;--side:#0d1422;--card:#121d2e;--card2:#19263a;--cyan:#00d9ff;--purple:#8b5cf6;--green:#00e5a0;--orange:#ffb547;--text:#f3f7ff;--muted:#8b9bb4;--line:#26364d;--red:#ff647c}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#12304b 0,transparent 38%),var(--bg);color:var(--text);font-family:Inter,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;min-height:100vh}button,input,select{font:inherit}button{cursor:pointer;border:0;color:inherit}.app{display:flex;min-height:100vh}.sidebar{width:244px;background:rgba(13,20,34,.96);border-right:1px solid var(--line);padding:24px 15px;position:fixed;inset:0 auto 0 0;z-index:10;display:flex;flex-direction:column}.brand{display:flex;align-items:center;gap:11px;padding:4px 10px 28px}.brand-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--cyan),var(--purple));display:grid;place-items:center;color:#06111d;font-size:22px;font-weight:1000;box-shadow:0 0 25px #00d9ff44}.brand strong{font-size:17px;letter-spacing:1.5px}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:1.7px;margin-top:3px}.nav-label{color:#5e7089;font-size:10px;letter-spacing:2px;padding:10px 12px}.nav{display:grid;gap:5px}.nav button{background:transparent;color:#aab8cb;text-align:left;padding:12px;border-radius:11px;display:flex;align-items:center;gap:12px;transition:.2s}.nav button:hover,.nav button.active{background:linear-gradient(90deg,#00d9ff20,#8b5cf610);color:white}.nav button.active{box-shadow:inset 3px 0 var(--cyan)}.nav .ico{width:20px;text-align:center;color:var(--cyan);font-size:17px}.side-foot{margin-top:auto;border-top:1px solid var(--line);padding:18px 10px 0;color:var(--muted);font-size:11px;line-height:1.8}.main{margin-left:244px;width:calc(100% - 244px);padding:26px 34px 60px;max-width:1800px}.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px;gap:12px}.eyebrow{font-size:10px;color:var(--cyan);letter-spacing:2.5px;font-weight:800}.page-title{font-size:26px;font-weight:850;margin:5px 0 0}.top-right{display:flex;align-items:center;gap:10px}.pill{border:1px solid var(--line);background:#101a2a;border-radius:30px;padding:9px 13px;color:var(--muted);font-size:12px}.status-dot{display:inline-block;width:7px;height:7px;background:var(--green);border-radius:50%;margin-right:7px;box-shadow:0 0 9px var(--green)}.page{display:none;animation:fade .25s ease}.page.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}.hero{border:1px solid #24506a;background:linear-gradient(115deg,#10243a 0%,#121a30 55%,#21183d 100%);border-radius:23px;padding:36px;position:relative;overflow:hidden;margin-bottom:20px}.hero:after{content:"";position:absolute;width:330px;height:330px;border:1px solid #00d9ff30;border-radius:50%;right:8%;top:-190px;box-shadow:0 0 0 35px #00d9ff08,0 0 0 75px #8b5cf608}.hero h1{font-size:clamp(32px,5vw,54px);line-height:1.05;margin:10px 0;letter-spacing:-2px}.hero h1 span{color:var(--cyan);text-shadow:0 0 25px #00d9ff55}.hero p{color:#a8b8ce;max-width:560px;line-height:1.7}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}.btn{background:linear-gradient(100deg,#00c9ed,#0ca9d7);color:#04131e;font-weight:850;padding:11px 17px;border-radius:10px;box-shadow:0 5px 22px #00d9ff20}.btn:hover{filter:brightness(1.12);transform:translateY(-1px)}.btn.secondary{background:#1b2a40;color:var(--text);border:1px solid #344b67;box-shadow:none}.btn.purple{background:linear-gradient(100deg,#8b5cf6,#6d63e8);color:white}.btn.danger{background:#3a1d2b;color:#ff9bad;border:1px solid #6d3043;box-shadow:none}.btn.small{padding:8px 11px;font-size:12px}.grid{display:grid;gap:15px}.stats-grid{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.card{background:linear-gradient(145deg,#142034,#101a29);border:1px solid var(--line);border-radius:17px;padding:19px;min-width:0}.stat-label{font-size:11px;color:var(--muted);letter-spacing:1px}.stat-value{font-size:29px;font-weight:850;margin:10px 0 3px;letter-spacing:-1px}.stat-sub{font-size:11px;color:#6f829c}.section-head{display:flex;align-items:center;justify-content:space-between;margin:25px 0 13px;gap:10px}.section-head h2{font-size:17px;margin:0}.section-head span{font-size:11px;color:var(--muted)}.two-col{grid-template-columns:1.15fr .85fr}.quick-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.quick{padding:17px;cursor:pointer;transition:.2s}.quick:hover{border-color:var(--cyan);transform:translateY(-2px)}.quick .qico{font-size:23px;margin-bottom:12px}.quick strong{display:block;font-size:13px}.quick small{color:var(--muted);font-size:11px}.muted{color:var(--muted)}.timer-wrap{text-align:center;padding:40px 20px}.timer-display{font-size:clamp(58px,11vw,110px);font-weight:850;letter-spacing:-5px;font-variant-numeric:tabular-nums;text-shadow:0 0 35px #00d9ff22;margin:25px 0}.scramble{font-size:19px;line-height:1.8;letter-spacing:1px;text-align:center;padding:20px;background:#0b1422;border:1px solid var(--line);border-radius:13px;max-width:900px;margin:0 auto 18px;word-spacing:7px}.timer-controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}.history{width:100%;border-collapse:collapse;font-size:13px}.history th,.history td{text-align:left;padding:12px;border-bottom:1px solid #243248}.history th{color:var(--muted);font-weight:600;font-size:11px}.history tr:last-child td{border-bottom:0}.empty{text-align:center;color:var(--muted);padding:30px}.formula-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.formula{background:#0d1726;border:1px solid var(--line);border-radius:13px;padding:15px}.formula code{display:block;color:var(--cyan);font-size:16px;margin:12px 0;white-space:normal}.field{background:#0b1422;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:10px 12px;outline:none;min-width:0}.field:focus{border-color:var(--cyan)}.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.canvas-wrap{background:#0a1321;border:1px solid var(--line);border-radius:15px;padding:15px;min-height:250px}.cube-stage{height:300px;display:grid;place-items:center;perspective:800px;overflow:hidden}.cube3d{width:180px;height:180px;position:relative;transform-style:preserve-3d;transform:rotateX(-25deg) rotateY(-35deg);transition:transform .2s}.cube-face{position:absolute;width:180px;height:180px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;padding:5px;background:#05080d;border:2px solid #05080d;border-radius:7px;backface-visibility:hidden}.sticker{border-radius:4px;border:1px solid #0005}.front{transform:translateZ(90px)}.back{transform:rotateY(180deg) translateZ(90px)}.right{transform:rotateY(90deg) translateZ(90px)}.left{transform:rotateY(-90deg) translateZ(90px)}.top{transform:rotateX(90deg) translateZ(90px)}.bottom{transform:rotateX(-90deg) translateZ(90px)}.solver-layout{display:grid;grid-template-columns:1fr 1fr;gap:16px}.face-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px}.face-tab{background:#1a2a40;color:#9fb0c7;border:1px solid var(--line);border-radius:8px;padding:8px 12px}.face-tab.active{color:var(--cyan);border-color:var(--cyan);background:#00d9ff12}.color-palette{display:flex;gap:8px;flex-wrap:wrap;margin:13px 0}.color-choice{width:28px;height:28px;border-radius:8px;border:2px solid #ffffff44;cursor:pointer}.color-choice.selected{outline:2px solid var(--cyan);outline-offset:3px}.face-grid{display:grid;grid-template-columns:repeat(3,54px);gap:5px;justify-content:center;padding:14px;background:#0a1321;border-radius:12px;width:max-content;margin:auto}.face-cell{width:54px;height:54px;border:2px solid #ffffff35;border-radius:7px;cursor:pointer}.count-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:15px}.count-chip{font-size:11px;background:#0b1422;border:1px solid var(--line);padding:6px 9px;border-radius:8px;color:var(--muted)}.count-chip b{color:var(--text)}.notice{padding:12px 14px;border-radius:10px;background:#142b3a;border:1px solid #1e6078;color:#9beaff;font-size:12px;line-height:1.6;margin:12px 0}.notice.warn{background:#332719;border-color:#76552a;color:#ffd28b}.progress{height:6px;background:#243248;border-radius:10px;overflow:hidden;margin-top:10px}.progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple));width:0}.chart{width:100%;height:230px}.settings-row{display:flex;align-items:center;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--line);gap:15px}.wiki-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.toast{position:fixed;right:22px;bottom:22px;background:#17283c;border:1px solid #2e536c;color:white;padding:13px 17px;border-radius:12px;box-shadow:0 12px 35px #0008;z-index:50;opacity:0;transform:translateY(10px);pointer-events:none;transition:.25s}.toast.show{opacity:1;transform:none}.mobile-head{display:none}
-@media(max-width:1050px){.stats-grid{grid-template-columns:repeat(2,1fr)}.quick-grid{grid-template-columns:repeat(2,1fr)}.solver-layout{grid-template-columns:1fr}.two-col{grid-template-columns:1fr}}
-@media(max-width:720px){.sidebar{display:none}.main{margin:0;width:100%;padding:17px 14px 90px}.topbar{margin-bottom:18px}.page-title{font-size:22px}.top-right .pill{display:none}.hero{padding:25px 20px}.hero h1{font-size:36px}.stats-grid{gap:9px}.stat-value{font-size:24px}.card{padding:15px}.quick-grid{gap:9px}.quick{padding:13px}.formula-grid,.wiki-grid{grid-template-columns:1fr}.timer-wrap{padding:25px 5px}.timer-display{letter-spacing:-3px}.scramble{font-size:15px}.bottom-nav{position:fixed;display:flex;bottom:0;left:0;right:0;z-index:20;background:#0d1422f5;border-top:1px solid var(--line);justify-content:space-around;padding:8px 3px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(16px)}.bottom-nav button{background:none;color:#8495ad;font-size:10px;display:grid;justify-items:center;gap:3px;padding:4px}.bottom-nav button.active{color:var(--cyan)}.bottom-nav b{font-size:18px;font-weight:400}.mobile-head{display:block}.face-grid{grid-template-columns:repeat(3,48px)}.face-cell{width:48px;height:48px}.cube-stage{height:250px}}
-@media(min-width:721px){.bottom-nav{display:none}}
-
-twisty-player{display:block;border-radius:14px;overflow:hidden;--twisty-player-background:transparent}
-twisty-player::part(canvas){border-radius:14px}
-.algorithm-count{font-size:12px;color:var(--cyan);margin-left:auto}
-.formula code{word-break:break-word}
-@media(max-width:720px){twisty-player{max-width:100%}}
-
-.input-cube-panel{margin:10px 0 16px;padding:12px 10px 10px;background:linear-gradient(145deg,#0a1423,#101d30);border:1px solid #263d58;border-radius:15px}
-.input-cube-stage{height:235px;display:grid;place-items:center;perspective:850px;touch-action:pan-y;cursor:grab;overflow:hidden}
-.input-cube-stage:active{cursor:grabbing}
-.input-cube{width:150px;height:150px;position:relative;transform-style:preserve-3d;transform:rotateX(-25deg) rotateY(-35deg);will-change:transform}
-.input-cube-face{position:absolute;width:150px;height:150px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;padding:5px;background:#05080d;border:2px solid #05080d;border-radius:8px;backface-visibility:hidden}
-.input-cube-face button{min-width:0;min-height:0;border:1px solid #0008;border-radius:5px;cursor:pointer;box-shadow:inset 0 1px 1px #ffffff35;transition:filter .12s,transform .12s}
-.input-cube-face button:hover{filter:brightness(1.2);transform:scale(.94);outline:2px solid #00d9ff;z-index:2}
-.input-front{transform:translateZ(75px)}.input-back{transform:rotateY(180deg) translateZ(75px)}
-.input-right{transform:rotateY(90deg) translateZ(75px)}.input-left{transform:rotateY(-90deg) translateZ(75px)}
-.input-top{transform:rotateX(90deg) translateZ(75px)}.input-bottom{transform:rotateX(-90deg) translateZ(75px)}
-.input-cube-help{text-align:center;color:#9aabc1;font-size:11px;line-height:1.6;margin-top:4px}
-
-.input-color-label{font-size:12px;color:#a9bdd4;margin:8px 0 10px}.input-cube-face{pointer-events:auto}.input-cube-sticker{pointer-events:auto;position:relative;z-index:2;min-width:0;min-height:0;border:1px solid #0009;border-radius:5px;cursor:pointer;touch-action:manipulation;box-shadow:inset 0 1px 1px #ffffff35}.input-cube-sticker:focus-visible{outline:3px solid #00d9ff;outline-offset:1px}.input-cube-stage{touch-action:none}\n
-.input-cube-panel{margin:12px 0 16px;padding:12px;background:linear-gradient(145deg,#0a1423,#101d30);border:1px solid #263d58;border-radius:15px}
-.input-cube-stage{height:280px;display:grid;place-items:center;perspective:950px;overflow:hidden;cursor:grab;touch-action:none;user-select:none}
-.input-cube-stage.dragging{cursor:grabbing}
-.input-cube{width:174px;height:174px;position:relative;transform-style:preserve-3d;will-change:transform}
-.input-cube-face{position:absolute;width:174px;height:174px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:4px;padding:6px;background:#05080d;border:2px solid #05080d;border-radius:9px;backface-visibility:hidden}
-
-/* Real 3x3 cubie model: nine cubies move together as a complete layer. */
-.input-cube-face{display:none!important}
-.cubie-layer{position:absolute;inset:0;transform-style:preserve-3d;}
-.cubie{position:absolute;width:54px;height:54px;left:60px;top:60px;transform-style:preserve-3d;}
-.cubie-side{position:absolute;width:54px;height:54px;background:#080b10;border:2px solid #03060a;border-radius:5px;backface-visibility:hidden;}
-.cubie-side.sticker{border:2px solid #05070b;border-radius:5px;box-shadow:inset 0 1px 3px #ffffff45, inset 0 -2px 3px #0006;}
-.cubie-side.sf{transform:translateZ(27px)}.cubie-side.sb{transform:rotateY(180deg) translateZ(27px)}
-.cubie-side.sr{transform:rotateY(90deg) translateZ(27px)}.cubie-side.sl{transform:rotateY(-90deg) translateZ(27px)}
-.cubie-side.su{transform:rotateX(90deg) translateZ(27px)}.cubie-side.sd{transform:rotateX(-90deg) translateZ(27px)}
-.input-cube{width:174px;height:174px;position:relative;transform-style:preserve-3d;will-change:transform}
-.cubie-layer.turning{transition:transform 900ms cubic-bezier(.22,.72,.18,1);will-change:transform;transform-origin:50% 50%;}
-
-.input-front{transform:translateZ(87px)}.input-back{transform:rotateY(180deg) translateZ(87px)}
-.input-right{transform:rotateY(90deg) translateZ(87px)}.input-left{transform:rotateY(-90deg) translateZ(87px)}
-.input-top{transform:rotateX(90deg) translateZ(87px)}.input-bottom{transform:rotateX(-90deg) translateZ(87px)}
-.input-cube-sticker{display:block;width:100%;height:100%;min-width:0;min-height:0;padding:0;border:2px solid #0008;border-radius:6px;cursor:pointer;pointer-events:auto;touch-action:manipulation;box-shadow:inset 0 1px 2px #ffffff40}
-.input-cube-sticker:hover{outline:2px solid #00d9ff;outline-offset:1px;filter:brightness(1.15)}
-.input-cube-sticker:focus-visible{outline:3px solid #00d9ff;outline-offset:2px}
-.input-cube-help,.input-color-label{font-size:12px;line-height:1.7;color:#9aabc1;text-align:center;margin-top:8px}
-
-@keyframes solverTurnFlash{0%{filter:brightness(1)}35%{filter:brightness(1.9);transform:translateZ(3px) rotateZ(8deg)}100%{filter:brightness(1);transform:translateZ(0) rotateZ(0)}}.input-cube-face.solver-turn-flash{animation:solverTurnFlash .42s ease-out}
-
+:root{color-scheme:dark;--bg:#070b14;--card:#121d2e;--line:#26364d;--text:#f3f7ff;--muted:#8b9bb4;--cyan:#00d9ff;--green:#00e5a0;--purple:#8b5cf6}
+*{box-sizing:border-box}body{margin:0;font:15px/1.65 system-ui,"Microsoft JhengHei",sans-serif;background:radial-gradient(ellipse at 75% 0,#142b47,transparent 50%),var(--bg);color:var(--text)}main{max-width:1220px;margin:auto;padding:26px 20px 42px}header{display:flex;align-items:center;gap:13px;margin-bottom:20px}.logo{flex-shrink:0;width:42px;height:42px;display:grid;place-items:center;background:linear-gradient(135deg,var(--cyan),var(--purple));border-radius:12px;color:#06111d;font-size:26px;font-weight:900}header strong{display:block;font-size:20px;letter-spacing:1.5px}header small{display:block;color:var(--muted);font-size:12px}h1{font-size:clamp(24px,4vw,34px);margin:0 0 6px}p{margin:8px 0}.muted{color:var(--muted)}#page-solver .test-note{margin-top:12px}.layout>section{align-self:start}#page-solver .move-list{max-height:310px;overflow:auto}#page-solver .speed{margin-bottom:12px}@media(max-width:600px){main{padding:18px 12px 28px}}
 #page-solver .layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}#page-solver .card{border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#142034,#101a29);padding:18px;min-width:0;box-shadow:0 14px 40px #0002}#page-solver h2{font-size:17px;margin:0 0 12px}#page-solver .stage{position:relative;min-width:0;border:1px solid #263d58;background:radial-gradient(ellipse at center,#1b3048,#091321 75%);border-radius:15px;overflow:hidden}#page-solver canvas{display:block;width:100%;height:clamp(280px,45vw,440px);touch-action:none;cursor:grab;outline:none}#page-solver canvas:active{cursor:grabbing}#page-solver canvas:focus-visible{outline:2px solid var(--cyan)}#page-solver .stage-label{position:absolute;top:12px;left:12px;color:var(--muted);font-size:12px;pointer-events:none}#page-solver .cube-tools,#page-solver .toolbar,#page-solver .palette,#page-solver .counts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#page-solver .cube-tools{justify-content:center;margin:10px 0}#page-solver .palette{margin:10px 0}#page-solver .color{width:40px;height:40px;border:2px solid #ffffff16;border-radius:10px;cursor:pointer}#page-solver .color[aria-pressed=true]{outline:3px solid var(--cyan);outline-offset:3px}#page-solver .counts{font-size:12px;margin-bottom:14px}#page-solver .count{border:1px solid var(--line);border-radius:8px;padding:3px 8px;color:var(--muted)}#page-solver .count.ok{color:var(--green)}#page-solver .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}#page-solver .btn,#page-solver select{font:inherit;color:var(--text);border:1px solid #344b67;border-radius:10px;background:#1b2a40;padding:9px 12px;cursor:pointer}#page-solver .btn.primary{color:#05131f;border:0;background:linear-gradient(100deg,#00d9ff,#0ca9d7);font-weight:850}#page-solver .btn:hover:not(:disabled){filter:brightness(1.15)}#page-solver .btn:disabled,#page-solver select:disabled{opacity:.38;cursor:not-allowed}#page-solver .btn:focus-visible,#page-solver select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}#page-solver .solve{width:100%;margin:14px 0 4px}#page-solver .notice{background:#0a1423;border:1px solid #263d58;padding:12px;border-radius:11px;color:#b4c5dc;min-height:55px;overflow-wrap:anywhere}#page-solver .notice.error{color:#ff96a6;border-color:#864150}#page-solver .notice.good{color:var(--green);border-color:#285e51}#page-solver .move-list{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 16px;min-height:70px;background:#0b1422;border-radius:12px;padding:10px}#page-solver .move{font:600 16px ui-monospace,monospace;border:1px solid #26364d;border-radius:6px;padding:4px 8px;color:#a8b8ce}#page-solver .move.done{color:#86b6a8;border-color:#263c39}#page-solver .move.active{background:#00d9ff;color:#05131f;box-shadow:0 0 15px #00d9ff33}#page-solver .muted{color:var(--muted);font-size:12px}#page-solver .current{font:800 46px/1.2 ui-monospace,monospace;color:var(--cyan);margin:18px 0 8px}#page-solver .progress{height:7px;border-radius:10px;background:#26364d;overflow:hidden;margin:7px 0 16px}#page-solver .progress i{display:block;width:0%;height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple))}#page-solver .divider{margin:18px 0;border-top:1px solid var(--line)}#page-solver .test-note{margin:14px 0 0;line-height:1.6}#page-solver .toolbar .btn{flex:0 1 auto}#page-solver .speed{display:flex;align-items:center;gap:9px;margin-top:14px}#page-solver .speed select{min-width:100px}
 #page-solver .solver-intro{color:var(--muted);margin:0 0 16px;font-size:13px} #page-solver .card{padding:18px} #page-solver .color[aria-pressed=true]{outline-offset:2px} #page-solver .notice{margin:0} #page-solver .muted{line-height:1.65} #page-solver .stage-label{z-index:1} #page-solver .move-list{overflow-wrap:anywhere} @media(max-width:900px){#page-solver .layout{grid-template-columns:1fr}} @media(max-width:600px){#page-solver .card{padding:12px} #page-solver canvas{height:320px}} @media(max-width:370px){#page-solver canvas{height:285px}}
-</style>
 
-<script type="module" src="https://cdn.cubing.net/v0/js/cubing/twisty"></script>
-</head>
-<body>
-<div class="app">
-<aside class="sidebar">
- <div class="brand"><div class="brand-mark">✣</div><div><strong>CUBE WORLD</strong><small>THE ULTIMATE CUBING EXPERIENCE</small></div></div>
- <div class="nav-label">WORKSPACE</div>
- <nav class="nav" id="sideNav">
-  <button class="active" data-page="home"><span class="ico">⌂</span>首頁 HOME</button>
-  <button data-page="timer"><span class="ico">◷</span>計時器 TIMER</button>
-  <button data-page="scramble"><span class="ico">⤨</span>打亂公式 SCRAMBLE</button>
-  <button data-page="statistics"><span class="ico">▥</span>成績分析</button>
-  <button data-page="cube"><span class="ico">▦</span>3D 魔方</button>
-  <button data-page="solver"><span class="ico">✧</span>AI 魔方還原</button>
-  <button data-page="practice"><span class="ico">◎</span>練習中心</button>
-  <button data-page="wiki"><span class="ico">◈</span>魔方百科</button>
-  <button data-page="settings"><span class="ico">⚙</span>設定 SETTINGS</button>
- </nav>
- <div class="side-foot">CUBE WORLD v1.0<br>Built for cubers · 2026</div>
-</aside>
-<main class="main">
-<header class="topbar"><div><div class="eyebrow">CUBE WORLD / <span id="crumb">OVERVIEW</span></div><div class="page-title" id="pageTitle">首頁總覽</div></div><div class="top-right"><div class="pill"><i class="status-dot"></i>系統就緒</div><div class="pill" id="todayLabel">—</div></div></header>
-
-<section class="page active" id="page-home">
- <div class="hero"><div class="eyebrow">THE ULTIMATE CUBING EXPERIENCE</div><h1>MASTER YOUR<br><span>EVERY MOVE.</span></h1><p>你的專屬魔方訓練控制台。記錄每一次突破、分析每一秒進步，讓下一次還原更加精準。</p><div class="actions"><button class="btn" onclick="navigate('timer')">▶ 開始計時</button><button class="btn purple" onclick="navigate('solver')">✧ AI 魔方還原</button><button class="btn secondary" onclick="navigate('scramble')">產生打亂公式</button></div></div>
- <div class="grid stats-grid"><div class="card"><div class="stat-label">PERSONAL BEST</div><div class="stat-value" id="homePB">—</div><div class="stat-sub">個人最佳紀錄</div></div><div class="card"><div class="stat-label">AVERAGE</div><div class="stat-value" id="homeAvg">—</div><div class="stat-sub">全部有效成績平均</div></div><div class="card"><div class="stat-label">TOTAL SOLVES</div><div class="stat-value" id="homeSolves">0</div><div class="stat-sub">累積解題次數</div></div><div class="card"><div class="stat-label">PRACTICE TIME</div><div class="stat-value" id="homeTime">0m</div><div class="stat-sub">累積計時時間</div></div></div>
- <div class="section-head"><h2>快速功能</h2><span>QUICK ACCESS</span></div><div class="grid quick-grid">
- <div class="card quick" onclick="navigate('timer')"><div class="qico">◷</div><strong>計時器</strong><small>開始新的解題紀錄</small></div><div class="card quick" onclick="navigate('scramble')"><div class="qico">⤨</div><strong>打亂公式</strong><small>產生標準三階公式</small></div><div class="card quick" onclick="navigate('statistics')"><div class="qico">▥</div><strong>成績分析</strong><small>追蹤你的進步</small></div><div class="card quick" onclick="navigate('solver')"><div class="qico">✧</div><strong>AI 魔方還原</strong><small>輸入六面顏色並解算</small></div></div>
- <div class="grid two-col"><div><div class="section-head"><h2>最近成績</h2><span>RECENT SOLVES</span></div><div class="card" id="homeRecent"></div></div><div><div class="section-head"><h2>練習目標</h2><span>DAILY GOAL</span></div><div class="card"><div style="display:flex;justify-content:space-between"><b>今日完成次數</b><b id="goalCount">0 / 20</b></div><div class="progress"><i id="goalBar"></i></div><p class="muted" style="font-size:12px;line-height:1.7">穩定練習比單次爆發更重要。每天累積一點點進步。</p></div></div></div>
-</section>
-
-<section class="page" id="page-timer">
- <div class="card timer-wrap"><div class="eyebrow">SPEEDCUBE TIMER</div><div class="scramble" id="timerScramble">按「新公式」產生打亂公式</div><div class="timer-display" id="timerDisplay">00:00.00</div><div class="muted" id="timerHint">按住空白鍵準備，放開開始；再次按下停止</div><div class="timer-controls" style="margin-top:24px"><button class="btn" id="timerButton">開始計時</button><button class="btn secondary" onclick="newScramble()">新公式</button><button class="btn secondary" onclick="resetTimer()">重設</button></div></div>
- <div class="section-head"><h2>成績紀錄</h2><span>SESSION HISTORY</span></div><div class="card" id="timerHistory"></div>
-</section>
-
-<section class="page" id="page-scramble">
- <div class="card" style="padding:28px"><div class="eyebrow">RANDOM STATE SCRAMBLE</div><h2 style="margin:8px 0 20px">三階打亂公式</h2><div class="scramble" id="scrambleText" style="font-size:22px">R U R' U' F2 D L2 B U2</div><div class="toolbar" style="justify-content:center"><label class="muted">公式長度 <select class="field" id="scrambleLength"><option value="20">20 步</option><option value="25" selected>25 步</option><option value="30">30 步</option><option value=" scramble">隨機</option></select></label><button class="btn" onclick="generateScramble()">⤨ 重新產生</button><button class="btn secondary" onclick="copyScramble()">複製公式</button></div></div>
- <div class="section-head"><h2>公式歷史</h2><span>RECENT SCRAMBLES</span></div><div class="card" id="scrambleHistory"></div>
-</section>
-
-
-
-<section class="page" id="page-statistics">
- <div class="grid stats-grid"><div class="card"><div class="stat-label">TOTAL SOLVES</div><div class="stat-value" id="statTotal">0</div></div><div class="card"><div class="stat-label">PERSONAL BEST</div><div class="stat-value" id="statPB">—</div></div><div class="card"><div class="stat-label">AVERAGE</div><div class="stat-value" id="statAvg">—</div></div><div class="card"><div class="stat-label">AO5</div><div class="stat-value" id="statAO5">—</div></div></div>
- <div class="grid two-col"><div class="card"><div class="section-head" style="margin-top:0"><h2>成績趨勢</h2><span>TIME PROGRESSION</span></div><canvas class="chart" id="timeChart"></canvas></div><div class="card"><div class="section-head" style="margin-top:0"><h2>每日練習量</h2><span>DAILY SOLVES</span></div><canvas class="chart" id="volumeChart"></canvas></div></div>
- <div class="section-head"><h2>完整成績紀錄</h2><button class="btn secondary small" onclick="exportCSV()">匯出 CSV</button></div><div class="card" id="statsHistory"></div>
-</section>
-
-<section class="page" id="page-cube">
- <div class="grid two-col"><div class="card"><div class="eyebrow">INTERACTIVE CUBE VIEW</div><h2>3D 魔方展示</h2><p class="muted" style="font-size:12px">拖曳旋轉視角；下方按鈕可播放基本轉動示意。</p><div class="cube-stage" id="cubeStage" style="height:390px"><twisty-player id="mainTwisty" puzzle="3x3x3" alg="R U R' U' F2 D L2 B U2" background="none" control-panel="bottom-row" hint-facelets="none" style="width:100%;height:370px"></twisty-player></div><div class="toolbar" style="justify-content:center"><button class="btn small" onclick="rotateCube('y',-90)">← 視角</button><button class="btn secondary small" onclick="rotateCube('x',90)">↑ 視角</button><button class="btn secondary small" onclick="rotateCube('x',-90)">↓ 視角</button><button class="btn small" onclick="rotateCube('y',90)">視角 →</button></div></div><div class="card"><h2>轉動控制</h2><p class="muted" style="font-size:12px">按下公式按鈕播放轉動示意。此展示方塊可旋轉視角；完整貼紙狀態模擬請使用 AI 還原頁面。</p><div class="grid" style="grid-template-columns:repeat(3,1fr);gap:8px" id="moveButtons"></div><div class="notice">提示：此頁的 3D 視圖用於展示六面方塊與視角操作；若需完整物理轉層與貼紙狀態同步，需接入完整 3D 魔方核心。</div><button class="btn secondary" onclick="resetCubeView()">重設視角</button></div></div>
-</section>
-
-<section class="page" id="page-solver">
-<div class="section-head" style="margin-top:0"><div><h2>AI 魔方還原</h2><span>直接填色・轉層動畫・逐步還原</span></div></div><p class="solver-intro">同一顆魔方直接完成填色與解算，每 90° 使用相同動畫時間。</p>
+</style></head><body><main><header><div class="logo" aria-hidden="true">✣</div><div><strong>CUBE WORLD</strong><small>2×2 · 3×3 · 4×4</small></div></header><h1>AI 魔方還原</h1>
+<section id="page-solver">
+<p class="solver-intro">同一顆魔方直接完成填色與解算，每 90° 使用相同動畫時間。</p>
 <div class="layout">
-<section class="card"><h2>魔方顏色輸入</h2><label class="speed"><span>魔方階數</span><select id="ai-order"><option value="3" selected>三階 3×3</option><option value="2">二階 2×2</option></select></label>
+<section class="card"><h2>魔方顏色輸入</h2><label class="speed"><span>魔方階數</span><select id="ai-order"><option value="3" selected>三階 3×3</option><option value="2">二階 2×2</option><option value="4">四階 4×4</option></select></label>
 <div class="stage"><span class="stage-label" id="ai-stageLabel">點擊填色 · 拖曳旋轉</span><canvas id="ai-cube" tabindex="0" aria-label="可旋轉及填色的三階魔方"></canvas></div>
 <div class="cube-tools"><button class="btn" id="ai-viewReset">重設視角</button><button class="btn" id="ai-viewBack">看另一側</button><button class="btn" id="ai-zoomOut" aria-label="縮小">−</button><button class="btn" id="ai-zoomIn" aria-label="放大">+</button></div>
 <div class="muted">先選顏色，再點擊貼紙。拖曳可旋轉視角，包含背面及底面。</div>
 <div class="palette" id="ai-palette" aria-label="選擇顏色"></div><div class="counts" id="ai-counts"></div>
 <div class="toolbar"><button class="btn" id="ai-sample">載入亂序測試</button><button class="btn" id="ai-solved">完成狀態</button><button class="btn" id="ai-clear">清空重填</button></div>
 <button class="btn primary solve" id="ai-solve">檢查並開始解算</button>
-<p class="test-note muted">可先使用「載入亂序測試」檢驗動畫。三階解算需要網路；二階解算可離線運作。</p>
+<p class="test-note muted">可先使用「載入亂序測試」檢驗動畫。三階自訂填色需要網路；二階及四階可離線解算。</p>
 </section>
 <section class="card"><h2>還原步驟</h2><div class="notice" id="ai-status" role="status" aria-live="polite">請填入六面顏色，或載入亂序測試。</div>
 <div id="ai-current" class="current">—</div><div id="ai-step" class="muted">步驟 0 / 0</div><div class="progress"><i id="ai-progress"></i></div>
 <div id="ai-moves" class="move-list"><span class="muted">解算公式將顯示於此。</span></div>
 <div class="toolbar"><button class="btn" id="ai-prev" disabled>上一步</button><button class="btn" id="ai-next" disabled>下一步</button><button class="btn primary" id="ai-play" disabled>▶ 播放</button><button class="btn" id="ai-pause" disabled>暫停</button><button class="btn" id="ai-restart" disabled>重新播放</button></div>
-<label class="speed"><span>播放速度</span><select id="ai-speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
+<label class="speed"><span>播放速度</span><select id="ai-speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option><option value="6">6×</option></select></label>
 <div class="divider"></div><div class="muted" id="ai-timing">1×：每 90° 0.80 秒；每次 90° 後停頓 0.20 秒（含 R2、U2 等中間停頓）。</div>
-<p class="muted">動畫直接轉動原有小方塊及其貼紙朝向，不會在完成時用另一個魔方狀態覆蓋畫面。每一步完成後檢查面色。</p></section>
+<p class="muted" id="ai-notation" hidden>四階公式：R 為外層，2R 為靠右的內層，2R2 為內層轉 180°。四階採多路徑精簡解算，選擇已驗證的較短公式；不保證全域最少步數。</p></section>
 </div>
 </section>
-
-<section class="page" id="page-practice">
- <div class="hero"><div class="eyebrow">TRAINING CENTER</div><h1>BUILD YOUR<br><span>CONSISTENCY.</span></h1><p>選擇訓練項目，持續累積穩定度與解題效率。</p></div><div class="grid quick-grid"><div class="card quick" onclick="practicePick('Cross')"><div class="qico">✚</div><strong>Cross 練習</strong><small>底層十字訓練</small></div><div class="card quick" onclick="practicePick('F2L')"><div class="qico">▦</div><strong>F2L 練習</strong><small>前兩層配對</small></div><div class="card quick" onclick="practicePick('OLL')"><div class="qico">✳</div><strong>OLL 練習</strong><small>頂層定向</small></div><div class="card quick" onclick="practicePick('PLL')"><div class="qico">✧</div><strong>PLL 練習</strong><small>頂層排列</small></div></div><div class="card" style="margin-top:17px"><h3 id="practiceTitle">選擇一個練習項目</h3><p class="muted" id="practiceDesc">選擇上方卡片開始練習。</p><button class="btn" onclick="navigate('timer')">前往計時器</button></div>
-</section>
-
-<section class="page" id="page-wiki">
- <div class="toolbar" style="margin-bottom:15px"><input class="field" id="wikiSearch" placeholder="搜尋魔方知識…" oninput="renderWiki()" style="flex:1"></div><div class="grid wiki-grid" id="wikiList"></div>
-</section>
-
-<section class="page" id="page-settings">
- <div class="card"><h2>偏好設定</h2><div class="settings-row"><div><b>計時器音效</b><div class="muted" style="font-size:11px">開始及停止時播放提示音</div></div><input type="checkbox" id="soundToggle" checked></div><div class="settings-row"><div><b>動畫速度</b><div class="muted" style="font-size:11px">介面動畫效果</div></div><select class="field" id="motionSetting"><option>標準</option><option>快速</option><option>減少動畫</option></select></div><div class="settings-row"><div><b>資料備份</b><div class="muted" style="font-size:11px">匯出或還原本機資料</div></div><div class="toolbar"><button class="btn secondary small" onclick="backupData()">匯出 JSON</button><label class="btn secondary small">匯入 JSON<input type="file" accept="application/json" hidden onchange="restoreData(event)"></label></div></div><div class="settings-row"><div><b>清除所有資料</b><div class="muted" style="font-size:11px">刪除本裝置保存的成績與設定</div></div><button class="btn danger small" onclick="clearAllData()">清除資料</button></div></div><p class="muted" style="font-size:11px;margin-top:15px">資料僅保存在目前瀏覽器，不會自動同步到其他裝置。</p>
-</section>
-</main>
-</div>
-<nav class="bottom-nav" id="bottomNav"><button data-page="home" class="active"><b>⌂</b>首頁</button><button data-page="timer"><b>◷</b>計時</button><button data-page="scramble"><b>⤨</b>打亂</button><button data-page="solver"><b>✧</b>AI 解算</button><button data-page="statistics"><b>▥</b>分析</button></nav>
-<div class="toast" id="toast"></div>
-<script>
-const $=id=>document.getElementById(id);
-const pages={home:"首頁總覽",timer:"魔方計時器",scramble:"打亂公式",statistics:"成績分析",cube:"3D 魔方",solver:"AI 魔方還原",practice:"練習中心",wiki:"魔方百科",settings:"設定"};
-let records=JSON.parse(localStorage.getItem("cw_records")||"[]"),scrambles=JSON.parse(localStorage.getItem("cw_scrambles")||"[]"),favorites=JSON.parse(localStorage.getItem("cw_favs")||"[]");
-function save(){localStorage.setItem("cw_records",JSON.stringify(records));localStorage.setItem("cw_scrambles",JSON.stringify(scrambles));localStorage.setItem("cw_favs",JSON.stringify(favorites))}
-function toast(msg){let t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2300)}
-function navigate(page){if(!pages[page])return;document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$("page-"+page).classList.add("active");document.querySelectorAll("[data-page]").forEach(b=>b.classList.toggle("active",b.dataset.page===page));$("pageTitle").textContent=pages[page];$("crumb").textContent=page.toUpperCase();history.replaceState(null,"","#"+page);if(page==="statistics")renderStats();if(page==="timer")renderHistory();window.dispatchEvent(new CustomEvent("cw:navigate",{detail:page}));window.scrollTo({top:0,behavior:"smooth"})}
-document.querySelectorAll("[data-page]").forEach(b=>b.addEventListener("click",()=>navigate(b.dataset.page)));
-window.addEventListener("hashchange",()=>{let p=location.hash.slice(1);if(pages[p])navigate(p)});
-$("todayLabel").textContent=new Date().toLocaleDateString("zh-TW",{month:"2-digit",day:"2-digit",weekday:"short"});
-const faces="UDLRFB".split(""),moves=["U","D","L","R","F","B"],colors={W:"#f4f5f7",Y:"#ffd500",R:"#e53935",O:"#ff8c24",B:"#2878e8",G:"#16b96a"},colorNames={W:"白",Y:"黃",R:"紅",O:"橘",B:"藍",G:"綠"};
-function fmt(ms){if(!Number.isFinite(ms))return"—";let s=ms/1000,m=Math.floor(s/60),sec=(s%60).toFixed(2).padStart(5,"0");return String(m).padStart(2,"0")+":"+sec}
-function randomScramble(n=25){let out=[],prev="",prev2="";for(let i=0;i<n;i++){let pool=moves.filter(x=>x!==prev&&x!==prev2);let m=pool[Math.floor(Math.random()*pool.length)];let suf=["","'","2"][Math.floor(Math.random()*3)];out.push(m+suf);prev2=prev;prev=m}return out.join(" ")}
-function newScramble(){let s=randomScramble(25);$("timerScramble").textContent=s;return s}
-function generateScramble(){let v=$("scrambleLength").value,n=v===" scramble"?Math.floor(Math.random()*16)+20:Number(v);let s=randomScramble(n);$("scrambleText").textContent=s;scrambles.unshift({s,date:Date.now()});scrambles=scrambles.slice(0,20);save();renderScrambleHistory()}
-async function copyScramble(){try{await navigator.clipboard.writeText($("scrambleText").textContent);toast("公式已複製")}catch(e){toast("瀏覽器不允許複製，請手動選取")}}
-function renderScrambleHistory(){$("scrambleHistory").innerHTML=scrambles.length?scrambles.slice(0,8).map(x=>`<div style="padding:11px 0;border-bottom:1px solid var(--line);font-size:13px"><span class="muted">${new Date(x.date).toLocaleString()}</span><div style="color:var(--cyan);margin-top:6px">${x.s}</div></div>`).join(""):'<div class="empty">尚無公式紀錄</div>'}
-let running=false,startAt=0,elapsed=0,raf=0,prepare=false,prepareAt=0;
-function tick(){if(!running)return;$("timerDisplay").textContent=fmt(elapsed+performance.now()-startAt);raf=requestAnimationFrame(tick)}
-function timerStart(){if(running){elapsed+=performance.now()-startAt;running=false;cancelAnimationFrame(raf);$("timerDisplay").textContent=fmt(elapsed);records.unshift({ms:elapsed,date:Date.now(),penalty:0});records=records.slice(0,1000);save();elapsed=0;$("timerButton").textContent="開始計時";$("timerHint").textContent="成績已儲存。準備好後再次開始。";renderHistory();refreshHome();if($("soundToggle").checked)beep(660);newScramble()}else{running=true;startAt=performance.now();$("timerButton").textContent="停止並儲存";$("timerHint").textContent="計時中…再次按下停止";tick();if($("soundToggle").checked)beep(440)}}
-function resetTimer(){running=false;cancelAnimationFrame(raf);elapsed=0;$("timerDisplay").textContent="00:00.00";$("timerButton").textContent="開始計時"}
-$("timerButton").addEventListener("click",timerStart);
-window.addEventListener("keydown",e=>{if($("page-timer").classList.contains("active")&&e.code==="Space"&&!["INPUT","SELECT","TEXTAREA","BUTTON"].includes(document.activeElement.tagName)){e.preventDefault();if(!e.repeat)timerStart()}});
-function beep(freq){try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;g.gain.value=.04;o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+.07)}catch(e){}}
-function renderHistory(){let list=records.slice(0,20);$("timerHistory").innerHTML=list.length?`<table class="history"><thead><tr><th>#</th><th>成績</th><th>日期</th><th>操作</th></tr></thead><tbody>${list.map((r,i)=>`<tr><td>${records.length-i}</td><td><b>${fmt(r.ms)}</b></td><td>${new Date(r.date).toLocaleString()}</td><td><button class="btn danger small" onclick="deleteRecord(${i})">刪除</button></td></tr>`).join("")}</tbody></table>`:'<div class="empty">尚無成績，開始第一次計時吧！</div>'}
-function deleteRecord(i){records.splice(i,1);save();renderHistory();renderStats();refreshHome()}
-function valid(){return records.filter(r=>r.penalty!==2).map(r=>r.ms).filter(Number.isFinite)}
-function avg(a){return a.length?a.reduce((x,y)=>x+y,0)/a.length:null}
-function ao(a,n){if(a.length<n)return null;let x=a.slice(0,n).sort((a,b)=>a-b);return avg(x.slice(1,-1))}
-function refreshHome(){let a=valid(),pb=a.length?Math.min(...a):null;$("homePB").textContent=pb?fmt(pb):"—";$("homeAvg").textContent=avg(a)?fmt(avg(a)):"—";$("homeSolves").textContent=records.length;$("homeTime").textContent=Math.round(records.reduce((s,r)=>s+r.ms,0)/60000)+"m";$("homeRecent").innerHTML=records.length?records.slice(0,5).map((r,i)=>`<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--line)"><span class="muted">#${records.length-i}</span><b>${fmt(r.ms)}</b></div>`).join(""):'<div class="empty">完成第一次計時後，紀錄會出現在這裡。</div>';let today=new Date().toDateString(),count=records.filter(r=>new Date(r.date).toDateString()===today).length;$("goalCount").textContent=count+" / 20";$("goalBar").style.width=Math.min(100,count/20*100)+"%"}
-function renderStats(){let a=valid();$("statTotal").textContent=records.length;$("statPB").textContent=a.length?fmt(Math.min(...a)):"—";$("statAvg").textContent=avg(a)?fmt(avg(a)):"—";$("statAO5").textContent=ao(a.slice(0,5),5)?fmt(ao(a.slice(0,5),5)):"—";$("statsHistory").innerHTML=records.length?`<table class="history"><thead><tr><th>#</th><th>時間</th><th>日期</th></tr></thead><tbody>${records.slice(0,100).map((r,i)=>`<tr><td>${i+1}</td><td>${fmt(r.ms)}</td><td>${new Date(r.date).toLocaleString()}</td></tr>`).join("")}</tbody></table>`:'<div class="empty">尚無成績資料</div>';drawChart("timeChart",records.slice(0,20).reverse().map(r=>r.ms/1000),"秒");let days=[];for(let i=6;i>=0;i--){let d=new Date();d.setDate(d.getDate()-i);days.push({label:(d.getMonth()+1)+"/"+d.getDate(),n:records.filter(r=>new Date(r.date).toDateString()===d.toDateString()).length})}drawChart("volumeChart",days.map(x=>x.n),"次",days.map(x=>x.label))}
-function drawChart(id,data,unit,labels){let c=$(id),ctx=c.getContext("2d"),w=c.clientWidth,h=230,dpr=window.devicePixelRatio||1;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);ctx.clearRect(0,0,w,h);ctx.strokeStyle="#26364d";ctx.fillStyle="#8b9bb4";ctx.font="10px sans-serif";for(let i=0;i<4;i++){let y=18+i*55;ctx.beginPath();ctx.moveTo(30,y);ctx.lineTo(w-8,y);ctx.stroke()}if(!data.length){ctx.fillText("尚無資料",w/2-20,h/2);return}let max=Math.max(...data,1),min=unit==="秒"?Math.min(...data)*.85:0,range=max-min||1;ctx.beginPath();data.forEach((v,i)=>{let x=34+(w-48)*(data.length===1?.5:i/(data.length-1)),y=205-(v-min)/range*170;i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.strokeStyle="#00d9ff";ctx.lineWidth=2.5;ctx.stroke();data.forEach((v,i)=>{let x=34+(w-48)*(data.length===1?.5:i/(data.length-1)),y=205-(v-min)/range*170;ctx.beginPath();ctx.arc(x,y,3.5,0,Math.PI*2);ctx.fillStyle="#00d9ff";ctx.fill();if(labels&&i%Math.ceil(data.length/7)===0)ctx.fillText(labels[i],x-10,222)})}
-window.addEventListener("resize",()=>{if($("page-statistics").classList.contains("active"))renderStats()});
-function toggleFav(n){favorites.includes(n)?favorites=favorites.filter(x=>x!==n):favorites.push(n);save();renderAlgorithms()}
-const wiki=[["魔方結構","三階魔方由 8 個角塊、12 個棱塊及 6 個中心塊組成。中心塊決定每一面的顏色方向。"],["轉動符號","R、L、U、D、F、B 分別代表右、左、上、下、前、後面順時針轉動；撇號代表逆時針，2 代表 180 度。"],["CFOP 方法","CFOP 分為 Cross、F2L、OLL、PLL，是常見的速解方法之一。"],["Cross","先完成底面十字，並讓棱塊側面顏色與中心塊對齊。"],["F2L","將角塊與對應棱塊配成一組，再一起放入正確槽位。"],["OLL","Orient Last Layer，讓頂層所有貼紙朝向同一面。"],["PLL","Permute Last Layer，在頂層方向完成後排列最後一層的角塊與棱塊。"],["魔方保養","定期清潔內部灰塵，適量使用適合魔方材質的潤滑產品，避免過度拆解。"]];
-function renderWiki(){let q=$("wikiSearch").value.toLowerCase();$("wikiList").innerHTML=wiki.filter(x=>x.join(" ").toLowerCase().includes(q)).map(x=>`<div class="card"><div class="eyebrow">CUBING KNOWLEDGE</div><h3>${x[0]}</h3><p class="muted" style="font-size:13px;line-height:1.8">${x[1]}</p></div>`).join("")}
-function practicePick(n){$("practiceTitle").textContent=n+" 練習";$("practiceDesc").textContent="目前選擇："+n+"。建議先使用打亂公式與計時器進行練習，再記錄每次結果。";toast("已選擇 "+n+" 練習")}
-function exportCSV(){let csv="time,date\\n"+records.map(r=>fmt(r.ms)+","+new Date(r.date).toISOString()).join("\\n");download("cube-world-records.csv",csv,"text/csv")}
-function download(name,data,type){let a=document.createElement("a"),u=URL.createObjectURL(new Blob([data],{type}));a.href=u;a.download=name;a.click();URL.revokeObjectURL(u)}
-function backupData(){download("cube-world-backup.json",JSON.stringify({records,scrambles,favorites},null,2),"application/json")}
-function restoreData(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!Array.isArray(d.records)||!Array.isArray(d.scrambles))throw Error();records=d.records;scrambles=d.scrambles;favorites=Array.isArray(d.favorites)?d.favorites:[];save();refreshHome();toast("資料還原成功")}catch(err){toast("檔案格式不正確")}};r.readAsText(f)}
-function clearAllData(){if(confirm("確定清除本機所有成績、公式及收藏？此操作無法復原。")){records=[];scrambles=[];favorites=[];save();refreshHome();renderHistory();toast("資料已清除")}}
-let cubeRot={x:-25,y:-35};function rotateCube(axis,deg){cubeRot[axis]+=deg;updateCubeRotation()}function updateCubeRotation(){const old=$("cube3d");if(!old)return;old.style.transform=`rotateX(${cubeRot.x}deg) rotateY(${cubeRot.y}deg)`}function resetCubeView(){cubeRot={x:-25,y:-35};updateCubeRotation()}
-const faceColors={F:"G",B:"B",R:"R",L:"O",U:"W",D:"Y"};
-function fill3D(prefix,arr){faces.forEach(f=>{let el=$(prefix+"face"+f);if(!el)return;el.innerHTML="";for(let i=0;i<9;i++){let s=document.createElement("div");s.className="sticker";s.style.background=colors[arr?.[f]?.[i]||faceColors[f]];el.appendChild(s)}})}
-fill3D("",null);fill3D("s",null);
-$("cubeStage").addEventListener("pointerdown",e=>{let x=e.clientX,y=e.clientY;function move(ev){cubeRot.y+=(ev.clientX-x)*.7;cubeRot.x-=(ev.clientY-y)*.7;x=ev.clientX;y=ev.clientY;updateCubeRotation()}function end(){window.removeEventListener("pointermove",move);window.removeEventListener("pointerup",end)}window.addEventListener("pointermove",move);window.addEventListener("pointerup",end)});
-$("moveButtons").innerHTML=moves.map(m=>`<button class="btn secondary" onclick="rotateCube('y',${m==='R'||m==='L'?90:0});toast('${m} 轉動示意')">${m}</button>`).join("");
-function makePlayer(hostId, setup, alg, autoplay=false){
-  const host=$(hostId);
-  if(!host || !customElements.get("twisty-player")) return null;
-  const PlayerClass=customElements.get("twisty-player");
-  const player=new PlayerClass({puzzle:"3x3x3",background:"none",controlPanel:"bottom-row",hintFacelets:"none",experimentalSetupAlg:setup||"",alg:alg||""});
-  player.style.cssText="display:block;width:100%;height:370px;min-height:280px;max-width:100%;background:transparent";
-  host.replaceChildren(player);
-  if(autoplay) setTimeout(()=>{try{player.tempoScale=1;player.play()}catch(e){}},900);
-  return player;
-}
-
-let mainPlayer=null;
-function resetCubeView(){
-  if(mainPlayer){mainPlayer.remove()}
-  mainPlayer=makePlayer("cubeStage", "", randomScramble(22), false);
-}
-async function upgrade3D(){
-  try{
-    await customElements.whenDefined("twisty-player");
-    mainPlayer=makePlayer("cubeStage","",randomScramble(22),false);
-    // 解算頁面尚未開啟時不初始化播放器；避免在 display:none 狀態建立空白 WebGL 畫布。
-  }catch(e){console.warn("3D player unavailable",e)}
-}
-upgrade3D();
-
-
+</main><script>
 // ===== verified 3D solver geometry =====
 (function(){
 
@@ -243,21 +45,21 @@ const AXIS={R:[0,1],L:[0,-1],U:[1,1],D:[1,-1],F:[2,1],B:[2,-1]};
 const dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0), add=(a,b)=>a.map((x,i)=>x+b[i]), mul=(a,s)=>a.map(x=>x*s);
 function rot(v,axis,a){const c=Math.cos(a),s=Math.sin(a),[x,y,z]=v;return axis===0?[x,c*y-s*z,s*y+c*z]:axis===1?[c*x+s*z,y,-s*x+c*z]:[c*x-s*y,s*x+c*y,z]}
 function rint(v){return v.map(x=>Math.round(x)||0)}
-function facePos(f,i){let r=Math.floor(i/3),c=i%3;switch(f){case"U":return[c-1,1,r-1];case"R":return[1,1-r,1-c];case"F":return[c-1,1-r,1];case"D":return[c-1,-1,1-r];case"L":return[-1,1-r,c-1];case"B":return[1-c,1-r,-1]}}
+function facePos(f,i){if(cubeN===4){const r=Math.floor(i/4)*2-3,c=i%4*2-3;switch(f){case"U":return[c,3,r];case"R":return[3,-r,-c];case"F":return[c,-r,3];case"D":return[c,-3,-r];case"L":return[-3,-r,c];case"B":return[-c,-r,-3]}}let r=Math.floor(i/3),c=i%3;switch(f){case"U":return[c-1,1,r-1];case"R":return[1,1-r,1-c];case"F":return[c-1,1-r,1];case"D":return[c-1,-1,1-r];case"L":return[-1,1-r,c-1];case"B":return[1-c,1-r,-1]}}
 function key(v){return v.join(",")}
 let SLOTS=[],SLOT_INDEX=new Map();
 const CORNER_FACE_INDICES=[0,2,6,8];
 function updateSlots(){SLOTS=[];for(const f of ORDER)for(let i=0;i<cubeN*cubeN;i++){const j=cubeN===2?CORNER_FACE_INDICES[i]:i;SLOTS.push({f,i,p:facePos(f,j),n:NORMAL[f]})}SLOT_INDEX=new Map(SLOTS.map((s,i)=>[key(s.p)+"|"+key(s.n),i]))}
 updateSlots();
 const FACES=Object.values(NORMAL);
-function makeCube(stickers){let pieces=[];const coords=cubeN===2?[-1,1]:[-1,0,1];for(const x of coords)for(const y of coords)for(const z of coords){const p=[x,y,z],surfaces=FACES.map(n=>({n:n.slice(),color:dot(p,n)===1?(stickers?stickers[SLOT_INDEX.get(key(p)+"|"+key(n))]:null):null,outer:dot(p,n)===1}));pieces.push({id:pieces.length,p,surfaces})}return pieces}
+function makeCube(stickers){let pieces=[];const coords=cubeN===4?[-3,-1,1,3]:cubeN===2?[-1,1]:[-1,0,1];for(const x of coords)for(const y of coords)for(const z of coords){const p=[x,y,z],surfaces=FACES.map(n=>({n:n.slice(),color:dot(p,n)===(cubeN===4?3:1)?(stickers?stickers[SLOT_INDEX.get(key(p)+"|"+key(n))]:null):null,outer:dot(p,n)===(cubeN===4?3:1)}));pieces.push({id:pieces.length,p,surfaces})}return pieces}
 function getStickers(pieces){let res=Array(6*cubeN*cubeN).fill(null);for(const p of pieces)for(const s of p.surfaces)if(s.outer){const at=SLOT_INDEX.get(key(p.p)+"|"+key(s.n));if(at===undefined)throw Error("貼紙座標錯誤");res[at]=s.color}return res}
-function parse(m){if(!/^[URFDLB](?:2|')?$/.test(m))throw Error("不支援的轉動："+m);const [axis,layer]=AXIS[m[0]];return{axis,layer,direction:-layer*(m.endsWith("'")?-1:1),turns:m.endsWith("2")?2:1}}
+function parse(m){if(!/^(?:2)?[URFDLB](?:2|')?$/.test(m)||(m.startsWith("2")&&cubeN!==4))throw Error("不支援的轉動："+m);const inner=m.startsWith("2"),[axis,sign]=AXIS[m[inner?1:0]],layer=sign*(cubeN===4&&!inner?3:1);return{axis,layer,direction:-sign*(m.endsWith("'")?-1:1),turns:m.endsWith("2")?2:1}}
 function quarter(pieces,m){const t=parse(m);for(const p of pieces)if(p.p[t.axis]===t.layer){p.p=rint(rot(p.p,t.axis,t.direction*Math.PI/2));for(const s of p.surfaces)s.n=rint(rot(s.n,t.axis,t.direction*Math.PI/2))}}
 function apply(pieces,m){let t=parse(m);for(let i=0;i<t.turns;i++)quarter(pieces,m)}
-function inverse(m){return m.endsWith("2")?m:m.endsWith("'")?m[0]:m+"'"}
+function inverse(m){return m.endsWith("2")?m:m.endsWith("'")?m.slice(0,-1):m+"'"}
 function invert(seq){return seq.slice().reverse().map(inverse)}
-function facelets(stickers){if(cubeN===2)return twoFacelets(stickers);const centers={};for(let i=0;i<6;i++){const c=stickers[i*9+4];if(!c||centers[c])throw Error("六個中心色必須填入六種不同顏色。");centers[c]=ORDER[i]}for(const c of Object.keys(PALETTE))if(stickers.filter(x=>x===c).length!==9)throw Error(NAMES[c]+"色必須剛好 9 格。");return stickers.map(c=>centers[c]).join("")}
+function facelets(stickers){if(cubeN===2||cubeN===4)return anchoredFacelets(stickers);const centers={};for(let i=0;i<6;i++){const c=stickers[i*9+4];if(!c||centers[c])throw Error("六個中心色必須填入六種不同顏色。");centers[c]=ORDER[i]}for(const c of Object.keys(PALETTE))if(stickers.filter(x=>x===c).length!==9)throw Error(NAMES[c]+"色必須剛好 9 格。");return stickers.map(c=>centers[c]).join("")}
 function fromDefault(){return Array.from(solvedFacelets()).map(c=>DEFAULT[c])}
 // Validate using Kociemba's standard URFDLB cubie definition, independently of the renderer.
 const CORNERS=[[8,9,20],[6,18,38],[0,36,47],[2,45,11],[29,26,15],[27,44,24],[33,53,42],[35,17,51]];
@@ -265,24 +67,25 @@ const CC=["URF","UFL","ULB","UBR","DFR","DLF","DBL","DRB"];
 const EDGES=[[5,10],[7,19],[3,37],[1,46],[32,16],[28,25],[30,43],[34,52],[23,12],[21,41],[50,39],[48,14]];
 const EC=["UR","UF","UL","UB","DR","DF","DL","DB","FR","FL","BL","BR"];
 function parity(p){let n=0;p.forEach((x,i)=>p.slice(i+1).forEach(y=>{if(x>y)n++}));return n%2}
-function verify(f){if(cubeN===2){cornerState(f,TWO_CORNERS,true);return true}if(f.length!==54)throw Error("貼紙數量錯誤。");let cp=[],ep=[],co=0,eo=0;
+function verify(f){if(cubeN===2||cubeN===4){cornerState(f,cubeN===2?TWO_CORNERS:FOUR_CORNERS,true);return true}if(f.length!==54)throw Error("貼紙數量錯誤。");let cp=[],ep=[],co=0,eo=0;
 for(const c of CORNERS){let vals=c.map(i=>f[i]);let j=vals.findIndex(x=>x==="U"||x==="D");if(j<0)throw Error("角塊顏色組合不合法。");let a=CC.findIndex(x=>x[0]===vals[j]&&x[1]===vals[(j+1)%3]&&x[2]===vals[(j+2)%3]);if(a<0||cp.includes(a))throw Error("角塊顏色或重複位置不合法。");cp.push(a);co+=j}
 for(const e of EDGES){let a=e.map(i=>f[i]).join("");let j=EC.indexOf(a),flip=0;if(j<0){j=EC.indexOf(a[1]+a[0]);flip=1}if(j<0||ep.includes(j))throw Error("棱塊顏色或重複位置不合法。");ep.push(j);eo+=flip}
 if(co%3)throw Error("角塊扭轉不合法。");if(eo%2)throw Error("棱塊翻轉不合法。");if(parity(cp)!==parity(ep))throw Error("棱角排列奇偶性不合法。");return true}
 const TWO_CORNERS=CORNERS.map(c=>c.map(i=>Math.floor(i/9)*4+CORNER_FACE_INDICES.indexOf(i%9)));
+const FOUR_CORNERS=CORNERS.map(c=>c.map(i=>Math.floor(i/9)*16+[0,3,12,15][CORNER_FACE_INDICES.indexOf(i%9)]));
 function cornerState(f,table,anchor=false){
- if(f.length!==24)throw Error("二階必須填滿 24 格。");let cp=[],co=[];
+ if(f.length!==24&&f.length!==96)throw Error("角塊貼紙數量不正確。");let cp=[],co=[];
  for(const c of table){const vals=c.map(i=>f[i]),j=vals.findIndex(x=>x==="U"||x==="D");if(j<0)throw Error("角塊顏色組合不合法。");const a=CC.findIndex(x=>x[0]===vals[j]&&x[1]===vals[(j+1)%3]&&x[2]===vals[(j+2)%3]);if(a<0||cp.includes(a))throw Error("角塊顏色或重複位置不合法。");cp.push(a);co.push(j)}
  if(co.reduce((a,b)=>a+b,0)%3)throw Error("角塊扭轉不合法。");
  if(anchor&&(cp[6]!==6||co[6]!==0))throw Error("二階參考角塊不正確。");return{cp,co}
 }
-function twoFacelets(stickers){
- if(stickers.length!==24)throw Error("二階必須填滿 24 格。");
- const colors=Object.keys(PALETTE);for(const c of colors)if(stickers.filter(x=>x===c).length!==4)throw Error(NAMES[c]+"色必須剛好 4 格。");
+function anchoredFacelets(stickers){
+ const count=cubeN*cubeN,table=cubeN===2?TWO_CORNERS:FOUR_CORNERS;if(stickers.length!==6*count)throw Error("貼紙數量不正確。");
+ const colors=Object.keys(PALETTE);for(const c of colors)if(stickers.filter(x=>x===c).length!==count)throw Error(NAMES[c]+"色必須剛好 "+count+" 格。");
  const adj=Object.fromEntries(colors.map(c=>[c,new Set()]));
- for(const corner of TWO_CORNERS){const vals=corner.map(i=>stickers[i]);if(new Set(vals).size!==3)throw Error("同一角塊不能有重複顏色。");for(const a of vals)for(const b of vals)if(a!==b)adj[a].add(b)}
+ for(const corner of table){const vals=corner.map(i=>stickers[i]);if(new Set(vals).size!==3)throw Error("同一角塊不能有重複顏色。");for(const a of vals)for(const b of vals)if(a!==b)adj[a].add(b)}
  const opposite={};for(const c of colors){const choices=colors.filter(x=>x!==c&&!adj[c].has(x));if(choices.length!==1||adj[c].size!==4)throw Error("角塊顏色組合不合法，請檢查相對面顏色。");opposite[c]=choices[0]}
- const [d,b,l]=TWO_CORNERS[6].map(i=>stickers[i]),map={[d]:"D",[b]:"B",[l]:"L",[opposite[d]]:"U",[opposite[b]]:"F",[opposite[l]]:"R"};
+ const [d,b,l]=table[6].map(i=>stickers[i]),map={[d]:"D",[b]:"B",[l]:"L",[opposite[d]]:"U",[opposite[b]]:"F",[opposite[l]]:"R"};
  if(Object.keys(map).length!==6)throw Error("參考角塊顏色不合法。");
  return stickers.map(c=>map[c]).join("")
 }
@@ -321,13 +124,13 @@ const MOVE_GAP_MS=200;
 let solution=[],expected=[],index=0,job=null,playing=false,paused=false,speed=1,last=0,raf=0,gapUntil=0,solving=false,epoch=0,worker=null,watchdog=null,initial=null,known=null;
 const canvas=$("cube"),ctx=canvas.getContext("2d");let hit=[],size={w:1,h:1,dpr:1};
 function view(v){return rot(rot(v,1,yaw),0,pitch)}
-function project(v){const t=view(v),scale=Math.min(size.w,size.h)*.185*zoom*(cubeN===2?1.5:1);return{x:size.w/2+t[0]*scale,y:size.h/2-t[1]*scale,z:t[2]}}
+function project(v){const t=view(v),scale=Math.min(size.w,size.h)*.185*zoom*(cubeN===2?1.5:cubeN===4?.75:1);return{x:size.w/2+t[0]*scale,y:size.h/2-t[1]*scale,z:t[2]}}
 function polygon(center,n,half,offset){const a=Math.abs(n[0])>.5?[0,1,0]:[1,0,0],b=[n[1]*a[2]-n[2]*a[1],n[2]*a[0]-n[0]*a[2],n[0]*a[1]-n[1]*a[0]],p=add(center,mul(n,offset));return [[-1,-1],[1,-1],[1,1],[-1,1]].map(([i,j])=>add(add(p,mul(a,half*i)),mul(b,half*j)))}
 function path(points){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath()}
 function draw(){const {w,h,dpr}=size;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);hit=[];let faces=[];
 for(const p of pieces){const moving=job&&p.p[job.axis]===job.layer,theta=moving?job.direction*Math.PI/2*job.fraction:0;const transform=v=>moving?rot(v,job.axis,theta):v;
 for(const s of p.surfaces){const visible=view(transform(s.n))[2];if(visible<=.001)continue;
-const center=cubeN===2?mul(p.p,.5):p.p;const poly=polygon(center,s.n,.482,.482).map(transform).map(project),sticker=s.outer?polygon(center,s.n,.401,.488).map(transform).map(project):null;
+const center=cubeN%2===0?mul(p.p,.5):p.p;const poly=polygon(center,s.n,.482,.482).map(transform).map(project),sticker=s.outer?polygon(center,s.n,.401,.488).map(transform).map(project):null;
 faces.push({poly,sticker,depth:poly.reduce((x,y)=>x+y.z,0)/4,visible,s})}}
 faces.sort((a,b)=>a.depth-b.depth);
 for(const f of faces){path(f.poly);ctx.fillStyle="#0b111a";ctx.fill();ctx.strokeStyle="#202b39";ctx.lineWidth=.75;ctx.stroke();
@@ -359,7 +162,7 @@ $("order").disabled=solving||!!job||playing;$("solve").disabled=solving||!!job||
 }
 function setState(stickers,knownSolution=null){invalidate();pieces=makeCube(stickers);known=knownSolution;render()}
 const SAMPLE="R U F2 R2 U' L D B2 R' F U2 R2".split(" ");
-function loadSample(){const seq=cubeN===2?"R U F2 R2 U' F R' U2 F' R2".split(" "):SAMPLE;let p=makeCube(fromDefault());seq.forEach(m=>apply(p,m));let s=getStickers(p);setState(s,cubeN===2?null:{input:s.join(""),moves:invert(seq)});status("已載入合法亂序。先開始解算，完成後按「播放」測試完整動畫。")}
+function loadSample(){const seq=cubeN===4?"R U 2R F2".split(" "):cubeN===2?"R U F2 R2 U' F R' U2 F' R2".split(" "):SAMPLE;let p=makeCube(fromDefault());seq.forEach(m=>apply(p,m));let s=getStickers(p);setState(s,cubeN===3?{input:s.join(""),moves:invert(seq)}:null);status("已載入合法亂序。先開始解算，完成後按「播放」測試完整動畫。")}
 function validateSolution(moves,input,external){const model=makeCube(getStickers(pieces));let out=[input];for(const m of moves){apply(model,m);out.push(facelets(getStickers(model)))}if(out.at(-1)!==solvedFacelets())throw Error("解算公式未能還原輸入狀態。");if(external&&JSON.stringify(out)!==JSON.stringify(external))throw Error("3D 幾何與解算器步驟不同，已停止。");return out}
 function acceptMoves(moves,input,external){expected=validateSolution(moves,input,external);solution=moves;initial=getStickers(pieces);index=0;solving=false;playing=false;paused=false;gapUntil=0;render();if(!moves.length){status("魔方已經完成。","good");return}status((known&&getStickers(pieces).join("")===known.input?"測試範例：已驗證逆向還原公式，":"解算成功，")+"共 "+moves.length+" 個公式步驟；請按「播放」開始還原。","good")}
 const workerSource=`
@@ -375,6 +178,221 @@ self.onmessage=e=>{try{
  if(!c.isSolved())throw Error("解算結果驗證失敗");self.postMessage({moves,states});
 }catch(err){self.postMessage({error:err.message||String(err)})}};
 `;
+// Constructive 4x4 solver: corners, oriented wing permutation, then centers.
+// Lowercase tokens are inner single slices here; UI writes them as 2R, 2U, etc.
+function solveFour(input,cornerSolver){
+ const ORDER="URFDLB",N=4,values=[-3,-1,1,3];
+ const normals={U:[0,1,0],R:[1,0,0],F:[0,0,1],D:[0,-1,0],L:[-1,0,0],B:[0,0,-1]};
+ const AX={R:[0,1],L:[0,-1],U:[1,1],D:[1,-1],F:[2,1],B:[2,-1]};
+ const faces=Object.keys(AX),all=faces.concat(faces.map(x=>x.toLowerCase()));
+ const generators=all.flatMap(x=>[x,x+"'"]);
+ const k=v=>v.join(","),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],det=(a,b,c)=>a[0]*(b[1]*c[2]-b[2]*c[1])+a[1]*(b[2]*c[0]-b[0]*c[2])+a[2]*(b[0]*c[1]-b[1]*c[0]);
+ function r(v,a,d){const[x,y,z]=v;return a===0?[x,-d*z,d*y]:a===1?[d*z,y,-d*x]:[-d*y,d*x,z]}
+ function pos(f,i){let row=values[Math.floor(i/N)],col=values[i%N];switch(f){case"U":return[col,3,row];case"R":return[3,-row,-col];case"F":return[col,-row,3];case"D":return[col,-3,-row];case"L":return[-3,-row,col];case"B":return[-col,-row,-3]}}
+ function moveData(m){const f=m[0],A=AX[f.toUpperCase()],lv=A[1]*(f===f.toUpperCase()?3:1),d=-A[1]*(m.endsWith("'")?-1:1);return[A[0],lv,d]}
+ const spots=[];for(const f of ORDER)for(let i=0;i<16;i++)spots.push({f,p:pos(f,i),n:normals[f]});
+ const faceMap=new Map(spots.map((s,i)=>[k(s.p)+"|"+k(s.n),i]));
+ const groups=[[],[],[],[]];for(const x of values)for(const y of values)for(const z of values){const p=[x,y,z],o=p.filter(v=>Math.abs(v)===3).length;if(o)groups[o].push(p)}
+ const C=groups[1],W=groups[2],K=groups[3];
+ const locSpots=p=>spots.map((s,i)=>k(s.p)===k(p)?i:-1).filter(i=>i>=0);
+ const wp=W.map(locSpots),cp=C.map(locSpots);
+ const invMove=m=>m.endsWith("2")?m:m.endsWith("'")?m.slice(0,-1):m+"'";
+ const invWord=w=>w.slice().reverse().map(invMove);
+ const id=n=>Array.from({length:n},(_,i)=>i);
+ const compose=(a,b)=>a.map(x=>b[x]);
+ const seqPerm=(maps,word,n)=>word.reduce((a,m)=>compose(a,maps[m]),id(n));
+ function mapsFor(points,oriented=false){const mp=new Map(points.map((x,i)=>[oriented?k(x.p)+"|"+k(x.n):k(x),i])),o={};for(const m of generators){const[a,lv,d]=moveData(m);o[m]=points.map(x=>{const p=oriented?x.p:x;if(p[a]!==lv)return mp.get(oriented?k(p)+"|"+k(x.n):k(p));const pp=r(p,a,d);return mp.get(oriented?k(pp)+"|"+k(r(x.n,a,d)):k(pp))})}for(const m of all)o[m+"2"]=compose(o[m],o[m]);return o}
+ const fm=mapsFor(spots,true),wm=mapsFor(W),cm=mapsFor(C);
+ let state=input.split("");const solved=Array.from(ORDER).map(f=>f.repeat(16)).join("");
+ if(state.length!==96)throw Error("四階需要 96 格貼紙。");
+ for(const f of ORDER)if(state.filter(x=>x===f).length!==16)throw Error("四階各面必須有 16 格。");
+ let output=[];
+ function doMove(m){const out=Array(96);fm[m].forEach((j,i)=>out[j]=state[i]);state=out;output.push(m)}
+ function doWord(w){w.forEach(doMove)}
+ // Corner table (same orientation convention as existing 2x2 solver).
+ const cornerFaces=["URF","UFL","ULB","UBR","DFR","DLF","DBL","DRB"];
+ const cornerSlots=cornerFaces.map(str=>{let p=[0,0,0];for(const f of str)normals[f].forEach((v,i)=>p[i]+=3*v);return Array.from(str).map(f=>faceMap.get(k(p)+"|"+k(normals[f])))});
+ function corners(st){let cp=[],co=[];for(const arr of cornerSlots){const a=arr.map(i=>st[i]),j=a.findIndex(x=>x==="U"||x==="D");if(j<0)throw Error("四階角塊顏色組合不合法。");const v=cornerFaces.indexOf(a[j]+a[(j+1)%3]+a[(j+2)%3]);if(v<0||cp.includes(v))throw Error("四階角塊重複或方向不合法。");cp.push(v);co.push(j)}if(co.reduce((a,b)=>a+b,0)%3)throw Error("四階角塊扭轉不合法。");return {cp,co}}
+ const defs=["R","R2","R'","U","U2","U'","F","F2","F'"].map(move=>{let a=Array(96);fm[move].forEach((j,i)=>a[j]=solved[i]);return {move,...corners(a)}});
+ const cs=corners(state);if(cs.cp[6]!==6||cs.co[6]!==0)throw Error("參考角塊未正規化。");
+ // Each wing identity is fixed by its two colors and handedness along the inner axis.
+ function wingKey(i,st){const a=wp[i].slice().sort((x,y)=>st[x].localeCompare(st[y])),p=W[i],small=p.map(v=>Math.abs(v)===1?v:0),v=det(spots[a[0]].n,spots[a[1]].n,small);return st[a[0]]+st[a[1]]+":"+v}
+ const wingTargets=new Map(W.map((_,i)=>[wingKey(i,solved),i]));
+ function wings(){const a=W.map((_,i)=>wingTargets.get(wingKey(i,state)));if(a.some(x=>x===undefined)||new Set(a).size!==24)throw Error("四階翼棱塊色彩或方向不合法。");return a}
+ function centerLabels(){const avail={};C.forEach((_,i)=>{const ch=solved[cp[i][0]];(avail[ch]??=[]).push(i)});let labels=C.map((_,i)=>avail[state[cp[i][0]]]?.shift());if(labels.some(x=>x===undefined)||new Set(labels).size!==24)throw Error("四階中心塊每種顏色必須有 4 格。");return labels}
+ wings();centerLabels();
+ // For shallow scrambles, a bounded meet-in-the-middle search avoids the long
+ // constructive algorithm. All returned words are verified against the original stickers.
+ const tokens=all.flatMap(f=>[f,f+"2",f+"'"]);
+ const displayMove=m=>(m[0]===m[0].toLowerCase()?"2"+m[0].toUpperCase():m[0])+m.slice(1);
+ const advance=(str,m)=>{const a=Array(96);fm[m].forEach((j,i)=>a[j]=str[i]);return a.join("")};
+ const uniform=str=>ORDER.length===new Set(Array.from({length:6},(_,i)=>str[i*16])).size&&Array.from({length:6},(_,i)=>str.slice(i*16,(i+1)*16)===str[i*16].repeat(16)).every(Boolean);
+ // Normalize colors at the reference corner for the search only. This makes
+ // all 24 solved cube orientations equivalent, not just one reference orientation.
+ const opposite={U:"D",D:"U",R:"L",L:"R",F:"B",B:"F"},renames=new Map();
+ function canonical(st){
+  const [d,b,l]=cornerSlots[6].map(i=>st[i]);
+  if(d==="D"&&b==="B"&&l==="L")return st;
+  const id=d+b+l;let map=renames.get(id);
+  if(!map){map={[d]:"D",[b]:"B",[l]:"L",[opposite[d]]:"U",[opposite[b]]:"F",[opposite[l]]:"R"};renames.set(id,map)}
+  return st.replace(/[URFDLB]/g,x=>map[x]);
+ }
+ const back=new Map([[solved,[]]]);let layer=[[solved,[]]];
+ for(let depth=0;depth<3;depth++){let next=[];for(const [st,w] of layer)for(const m of tokens){if(w.length&&w.at(-1)[0]===m[0])continue;const v=canonical(advance(st,m));if(!back.has(v)){const a=w.concat(m);back.set(v,a);next.push([v,a])}}layer=next}
+ let frontier=[[input,[]]],seen=new Set([input]),best=null;
+ for(let depth=0;depth<=3;depth++){let next=[];for(const [st,w] of frontier){const b=back.get(st);if(b&&(!best||w.length+b.length<best.length))best=w.concat(invWord(b));if(depth===3||best&&w.length>=best.length)continue;for(const m of tokens){if(w.length&&w.at(-1)[0]===m[0])continue;const v=canonical(advance(st,m));if(!seen.has(v)){seen.add(v);next.push([v,w.concat(m)])}}}frontier=next}
+ if(best){let final=input;for(const m of best)final=advance(final,m);if(uniform(final))return best.map(displayMove)}
+ doWord(cornerSolver(cs,defs));
+ if(corners(state).cp.some((x,i)=>x!==i)||corners(state).co.some(x=>x))throw Error("角塊還原驗證失敗。");
+ const parity=a=>{let p=0;for(let i=0;i<a.length;i++)for(let j=i+1;j<a.length;j++)if(a[i]>a[j])p^=1;return p};
+ if(parity(wings()))doMove("r");
+ // Shorter constructive solver: multi-source three-cycle tables, color-aware
+ // center restoration, and bounded multi-candidate selection. Every candidate is replayed.
+ const prefix=output.slice(),afterPrefix=state.slice();
+ const axis=f=>AX[f.toUpperCase()][0];
+ function compactWord(word){
+  const stack=[];
+  for(const m of word){
+   const f=m[0],v=m.endsWith("2")?2:m.endsWith("'")?3:1,a=axis(f);
+   if(!stack.length||stack.at(-1).a!==a)stack.push({a,t:new Map()});
+   const t=stack.at(-1).t,n=((t.get(f)||0)+v)%4;
+   if(n)t.set(f,n);else t.delete(f);
+   if(!t.size)stack.pop();
+  }
+  return stack.flatMap(({t})=>Array.from(t,([f,n])=>f+(n===2?"2":n===3?"'":"")));
+ }
+ const comm=(a,b)=>a.concat(b,invWord(a),invWord(b));
+ const same=(a,b)=>a.every((x,i)=>x===b[i]);
+ const fixed=(p,ids)=>ids.every(i=>p[i]===i);
+ const cornerIds=cornerSlots.flat(),wingIds=wp.flat();
+ function cycleOf(p){const a=p.findIndex((v,i)=>v!==i);if(a<0)return null;const b=p[a],c=p[b];return a!==b&&b!==c&&c!==a&&p[c]===a&&p.filter((v,i)=>v!==i).length===3?[a,b,c]:null}
+ const wingBase=["u","R","U","r","U'","R'","u'","R","U","r'","U'","R'"];
+ const centerBase=["r","U","l","U'","r'","U","l'","U'"];
+ // Rotations and reflections provide many equivalent base algorithms. Cyclic
+ // shifts discover additional cycle locations without costly setup turns.
+ function baseVariants(base){
+  const out=new Map();
+  for(const x of faces)for(const y of faces){if(dot(normals[x],normals[y]))continue;
+   for(const sign of [-1,1]){
+    const X=normals[x],Y=normals[y],Z=[(X[1]*Y[2]-X[2]*Y[1])*sign,(X[2]*Y[0]-X[0]*Y[2])*sign,(X[0]*Y[1]-X[1]*Y[0])*sign];
+    const map={};for(const f of faces){const n=normals[f],v=X.map((a,i)=>a*n[0]+Y[i]*n[1]+Z[i]*n[2]);map[f]=faces.find(z=>same(normals[z],v))}
+    const w=base.map(m=>{const f=m[0],g=map[f.toUpperCase()],t=(f===f.toLowerCase()?g.toLowerCase():g)+m.slice(1);return sign<0?invMove(t):t});
+    for(let i=0;i<w.length;i++){const v=w.slice(i).concat(w.slice(0,i));for(const q of [v,invWord(v)]){const p=compactWord(q);out.set(p.join(" "),p)}}
+   }
+  }
+  return [...out.values()]
+ }
+ const enc=(a,b,c)=>(a*24+b)*24+c,dec=n=>[Math.floor(n/576),Math.floor(n/24)%24,n%24],len=24**3;
+ function makeLookup(base,maps,isCenter){
+  const words=new Array(len),dist=new Uint8Array(len).fill(255);
+  const buckets=Array.from({length:64},()=>[]);
+  function seed(w){
+   const p=seqPerm(maps,w,24),cyc=cycleOf(p);if(!cyc)return;
+   const sticker=seqPerm(fm,w,96);
+   if(!fixed(sticker,cornerIds)||(isCenter&&!fixed(sticker,wingIds)))return;
+   for(let i=0;i<3;i++){const n=enc(cyc[i],cyc[(i+1)%3],cyc[(i+2)%3]);if(w.length<dist[n]){dist[n]=w.length;words[n]=w;buckets[w.length].push(n)}}
+  }
+  for(const w of baseVariants(base))seed(w);
+  for(let cost=0;cost<buckets.length;cost++)for(const n of buckets[cost]){
+   if(dist[n]!==cost)continue;
+   const [a,b,c]=dec(n),w=words[n];
+   for(const m of tokens){const p=maps[m],nn=enc(p[a],p[b],p[c]);if(dist[nn]<=cost+2)continue;
+    const v=compactWord([invMove(m),...w,m]),d=v.length;
+    if(d<dist[nn]&&d<buckets.length){dist[nn]=d;words[nn]=v;buckets[d].push(nn)}
+   }
+  }
+  if(dist.filter(x=>x!==255).length!==24*23*22)throw Error("三循環查找表未覆蓋全部位置。");
+  const cycles=[];for(let a=0;a<24;a++)for(let b=a+1;b<24;b++)for(let c=a+1;c<24;c++)if(b!==c){const n=enc(a,b,c);cycles.push({a,b,c,w:words[n]})}
+  return cycles
+ }
+ const wingCycles=makeLookup(wingBase,wm,false),centerCycles=makeLookup(centerBase,cm,true);
+ // Inner perpendicular commutators move centers only, often two 3-cycles in 4 turns.
+ const centerExtra=new Map();
+ function addCenterWord(w){
+  w=compactWord(w);const p=seqPerm(cm,w,24),key=p.join(",");
+  if(p.every((x,i)=>x===i)||centerExtra.has(key)&&centerExtra.get(key).w.length<=w.length)return;
+  const fp=seqPerm(fm,w,96);if(!fixed(fp,cornerIds)||!fixed(fp,wingIds))return;
+  const changed=p.map((v,i)=>v!==i?[i,v]:null).filter(Boolean);
+  centerExtra.set(key,{w,changed});
+ }
+ const inner=all.filter(x=>x===x.toLowerCase()).flatMap(x=>[x,x+"'",x+"2"]);
+ for(const a of inner)for(const b of inner)if(axis(a[0])!==axis(b[0]))addCenterWord(comm([a],[b]));
+ const extraBases=[...centerExtra.values()];
+ for(const {w} of extraBases)for(const m of tokens)addCenterWord([invMove(m),...w,m]);
+ const centerActions=[...centerCycles.map(({a,b,c,w})=>({w,changed:[[a,b],[b,c],[c,a]]})),...centerExtra.values()];
+ let seed=2166136261;for(const ch of input)seed=Math.imul(seed^ch.charCodeAt(0),16777619);
+ const rand=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return(seed>>>0)/4294967296};
+ // Short corner-preserving commutators can move five wings in only four
+ // turns. Include those as well as single three-cycles and their conjugates.
+ const wingExtra=new Map();
+ function addWingWord(w){
+  w=compactWord(w);const p=seqPerm(wm,w,24),key=p.join(",");
+  if(p.every((x,i)=>x===i)||wingExtra.has(key)&&wingExtra.get(key).w.length<=w.length)return;
+  const fp=seqPerm(fm,w,96);if(!fixed(fp,cornerIds))return;
+  const changed=p.map((v,i)=>v!==i?[i,v]:null).filter(Boolean);
+  wingExtra.set(key,{w,changed})
+ }
+ for(const a of inner)for(const b of faces.flatMap(f=>[f,f+"2",f+"'"]))if(axis(a[0])!==axis(b[0]))addWingWord(comm([a],[b]));
+ const extraWingBases=[...wingExtra.values()];
+ for(const {w} of extraWingBases)for(const m of tokens)addWingWord([invMove(m),...w,m]);
+ const wingActions=[...wingCycles.map(({a,b,c,w})=>({w,changed:[[a,b],[b,c],[c,a]]})),...wingExtra.values()];
+ // Number of odd cycles gives the exact remaining three-cycle distance.
+ function oddCycles(p){let seen=0,odd=0;for(let i=0;i<24;i++){if(seen&(1<<i))continue;let j=i,n=0;do{seen|=1<<j;n++;j=p[j]}while(!(seen&(1<<j)));odd+=n%2}return odd}
+ function solveWings(attempt){
+  const p=wings();if(parity(p))throw Error("翼棱奇偶性未校正。");
+  let old=oddCycles(p),limit=0;
+  while(old<24){
+   if(++limit>24)throw Error("翼棱還原超出步數。");
+   let best=null,bestScore=Infinity,bestOdd=0;
+   const temp=p.slice(),tail=output.slice(-8),tailLength=compactWord(tail).length;
+   for(const q of wingActions){
+    const {w,changed}=q;let gain=0;
+    for(const [i,j] of changed){temp[j]=p[i];gain+=(p[i]===j)-(p[i]===i)}
+    const o=oddCycles(temp);for(const [i,j] of changed)temp[j]=p[j];
+    if(o<=old)continue;
+    // Normalize by distance reduction: a five-cycle can replace two three-cycles.
+    const delta=compactWord(tail.concat(w)).length-tailLength;
+    const score=(delta-gain*(attempt%3)*.4)/(o-old)+(attempt?rand()*1.3:0);
+    if(score<bestScore){best=q;bestScore=score;bestOdd=o}
+   }
+   if(!best)throw Error("找不到翼棱還原公式。");
+   const previous=p.slice();for(const [i,j] of best.changed)p[j]=previous[i];
+   doWord(best.w);old=bestOdd;
+  }
+  if(wings().some((v,i)=>v!==i))throw Error("翼棱還原驗證失敗。");
+ }
+ function solveCenters(attempt){
+  // Equal-color centers are interchangeable. Never spend turns permuting matching colors.
+  const goal=C.map((_,i)=>solved[cp[i][0]]),p=C.map((_,i)=>state[cp[i][0]]);
+  let remaining=p.filter((v,i)=>v!==goal[i]).length,limit=0;
+  while(remaining){
+   if(++limit>24)throw Error("中心還原超出步數。");
+   let best=null,bestScore=Infinity,bestGain=0;
+   for(const q of centerActions){
+    let gain=0;for(const [i,j] of q.changed)gain+=(p[i]===goal[j])-(p[i]===goal[i]);
+    if(gain<=0)continue;
+    const cost=compactWord(output.slice(-8).concat(q.w)).length-compactWord(output.slice(-8)).length;
+    const score=cost/gain+(attempt?rand()*.65:0)-gain*(attempt%3)*.06;
+    if(score<bestScore){best=q;bestScore=score;bestGain=gain}
+   }
+   if(!best)throw Error("找不到可改善的中心三循環。");
+   const old=p.slice();for(const [i,j] of best.changed)p[j]=old[i];doWord(best.w);remaining-=bestGain;
+  }
+ }
+ let bestWord=null;
+ // Try several deterministic paths and retain the shortest verified complete solution.
+ for(let attempt=0;attempt<7;attempt++){
+  output=prefix.slice();state=afterPrefix.slice();
+  solveWings(attempt);solveCenters(attempt);
+  if(state.join("")!==solved)throw Error("四階最終貼紙驗證失敗。");
+  const w=compactWord(output);
+  if(!bestWord||w.length<bestWord.length)bestWord=w;
+ }
+ let final=input;for(const m of bestWord)final=advance(final,m);
+ if(final!==solved)throw Error("四階精簡公式驗證失敗。");
+ return bestWord.map(displayMove);
+}
+
 const twoWorkerSource='self.onmessage=e=>{try{const moves=('+solveTwoCorners.toString()+')(e.data.state,e.data.defs);self.postMessage({moves})}catch(err){self.postMessage({error:err.message||String(err)})}}';
 function startTwoSolve(input){
  status("正在計算二階魔方最佳還原公式…");const token=epoch,url=URL.createObjectURL(new Blob([twoWorkerSource],{type:"text/javascript"}));worker=new Worker(url);URL.revokeObjectURL(url);
@@ -383,8 +401,15 @@ function startTwoSolve(input){
  watchdog=setTimeout(()=>fail("二階解算超時，請重試。"),90000);
  worker.postMessage({state:cornerState(input,TWO_CORNERS,true),defs:twoMoveDefs()});
 }
+const fourWorkerSource='self.onmessage=e=>{try{const moves=('+solveFour.toString()+')(e.data.input,'+solveTwoCorners.toString()+');self.postMessage({moves})}catch(err){self.postMessage({error:err.message||String(err)})}}';
+function startFourSolve(input){
+ status("正在搜尋並精簡四階魔方公式，請稍候…");const token=epoch,url=URL.createObjectURL(new Blob([fourWorkerSource],{type:"text/javascript"}));worker=new Worker(url);URL.revokeObjectURL(url);
+ const fail=message=>{if(token!==epoch)return;clearWorker();solving=false;render();status(message,"error")};
+ worker.onerror=()=>fail("四階解算器執行失敗。");worker.onmessage=e=>{if(token!==epoch)return;clearWorker();if(e.data.error){fail(e.data.error);return}try{acceptMoves(e.data.moves,input)}catch(err){fail(err.message)}};
+ watchdog=setTimeout(()=>fail("四階解算超時，請重試。"),90000);worker.postMessage({input});
+}
 function solve(){if(solving||job||playing)return;yaw=-.62;pitch=.48;zoom=1;draw();try{const input=facelets(getStickers(pieces));verify(input);const savedKnown=known;invalidate();initial=getStickers(pieces);solving=true;render();if(input===solvedFacelets()){acceptMoves([],input);return}
-if(cubeN===2){startTwoSolve(input);return}
+if(cubeN===2){startTwoSolve(input);return}if(cubeN===4){startFourSolve(input);return}
 if(savedKnown&&getStickers(pieces).join("")===savedKnown.input){acceptMoves(savedKnown.moves,input);return}
 status("正在載入 Kociemba 解算器並計算還原公式，首次使用可能需要數秒。");const token=epoch,url=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));worker=new Worker(url);URL.revokeObjectURL(url);
 const fail=message=>{if(token!==epoch)return;clearWorker();solving=false;render();status(message,"error")};
@@ -398,7 +423,7 @@ function waitBetweenMoves(ts){if(!playing||paused||job)return;if(ts>=gapUntil){g
 function startPlay(){if(!solution.length||solving||playing)return;if(paused&&job){paused=false;playing=true;last=0;render();raf=requestAnimationFrame(tick);return}if(job)return;if(index===solution.length){pieces=makeCube(initial);index=0}playing=true;paused=false;status("正在播放還原動畫。","good");begin(1)}
 function pause(){if(!job&&!playing)return;paused=true;playing=false;last=0;gapUntil=0;cancelAnimationFrame(raf);render();status("已暫停，可從目前角度繼續。")}
 function restart(){cancelAnimationFrame(raf);gapUntil=0;job=null;last=0;paused=false;playing=false;if(!initial)return;pieces=makeCube(initial);index=0;render();startPlay()}
-function changeOrder(n){if(n!==2&&n!==3)return;invalidate();cubeN=n;updateSlots();known=null;pieces=makeCube();yaw=-.62;pitch=.48;zoom=1;canvas.setAttribute("aria-label","可旋轉及填色的"+(n===2?"二":"三")+"階魔方");$("order").value=String(n);render();status("已切換至"+(n===2?"二階 2×2":"三階 3×3")+"，請填入六面顏色，或載入亂序測試。")}
+function changeOrder(n){if(![2,3,4].includes(n))return;invalidate();cubeN=n;updateSlots();known=null;pieces=makeCube();yaw=-.62;pitch=.48;zoom=1;canvas.setAttribute("aria-label","可旋轉及填色的"+(n===2?"二":n===4?"四":"三")+"階魔方");$("order").value=String(n);$("notation").hidden=n!==4;render();status("已切換至"+(n===2?"二階 2×2":n===4?"四階 4×4":"三階 3×3")+"，請填入六面顏色，或載入亂序測試。")}
 $("order").onchange=e=>changeOrder(Number(e.target.value));
 $("sample").onclick=loadSample;$("solved").onclick=()=>{setState(fromDefault());status("已載入完成狀態，可直接修改顏色。")};$("clear").onclick=()=>{setState(null);status("已清空所有顏色。")};$("solve").onclick=solve;$("prev").onclick=()=>{playing=false;begin(-1)};$("next").onclick=()=>{playing=false;begin(1)};$("play").onclick=startPlay;$("pause").onclick=pause;$("restart").onclick=restart;
 $("speed").onchange=e=>{speed=Number(e.target.value);$("timing").textContent=speed+"×：每 90° "+(.8/speed).toFixed(2)+" 秒；180° 總計 "+(1.6/speed+.2).toFixed(2)+" 秒（含中間停頓）；每次 90° 後停頓 0.20 秒。"};
@@ -408,9 +433,4 @@ window.addEventListener("cw:navigate",e=>{if(e.detail!=="solver"&&(job||playing)
 new ResizeObserver(resize).observe(canvas);paintPalette();render();
 
 })();
-// Initialize preserved pages after all declarations are ready.
-refreshHome();renderHistory();renderScrambleHistory();renderWiki();newScramble();
-if(pages[location.hash.slice(1)])navigate(location.hash.slice(1));
-</script>
-</body>
-</html>
+</script></body></html>
