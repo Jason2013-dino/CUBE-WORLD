@@ -52,6 +52,14 @@
 #page-solver .formula-no-moves{padding:10px 0;color:var(--green);font-weight:700}
 #page-solver #ai-stage{scroll-margin-top:12px}
 @media(max-width:420px){#page-solver .formula-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#page-solver .formula-token{padding:6px 5px;gap:3px}#page-solver .formula-token strong{font-size:14px}#page-solver .formula-header .toolbar{width:100%}#page-solver .formula-header .toolbar .btn{flex:1;font-size:12px;padding:8px 6px}}
+#page-solver .stage-command{margin-top:10px;background:#0d1e2e;border:1px solid #29475e;border-radius:12px;padding:12px;scroll-margin-top:10px}
+#page-solver .stage-command.ready{border-color:#258874;background:linear-gradient(150deg,#102e32,#0c1c2c)}
+#page-solver .stage-command .stage-state{color:#e9faff;font-weight:750;font-size:15px;line-height:1.5}
+#page-solver .stage-command .stage-state-detail{color:#9dc1d2;font-size:12px;margin:3px 0 10px}
+#page-solver .stage-command .toolbar{gap:6px}
+#page-solver .stage-command .toolbar .btn{flex:1;white-space:nowrap;padding:8px 7px;font-size:13px}
+#page-solver .stage-command .stage-play{width:100%;font-size:16px;padding:12px;margin-bottom:8px}
+#page-solver .stage-command .stage-progress{margin-top:8px;margin-bottom:8px}
 </style></head><body><main><header><div class="logo" aria-hidden="true">✣</div><div><strong>CUBE WORLD</strong><small>2×2 · 3×3 · 4×4</small></div></header><h1>AI 魔方還原</h1>
 <section id="page-solver">
 <p class="solver-intro">影片、拍照辨識或手動填色，使用同一顆 3D 魔方完成還原。</p>
@@ -131,6 +139,13 @@
 <p class="muted">照片在裝置端處理，不會傳到伺服器；辨識結果可在 3D 魔方上手動修正。</p>
 </div></details>
 <div class="stage" id="ai-stage"><span class="stage-label" id="ai-stageLabel">點擊填色 · 拖曳旋轉</span><canvas id="ai-cube" tabindex="0" aria-label="可旋轉及填色的三階魔方"></canvas></div>
+<div class="stage-command" id="ai-stageCommand">
+<div class="stage-state" id="ai-stageState" role="status" aria-live="polite">等待輸入魔方</div>
+<div class="stage-state-detail" id="ai-stageStateDetail">拍攝影片後會自動匯入 3D 魔方並準備公式。</div>
+<div class="progress stage-progress"><i id="ai-stageProgress"></i></div>
+<button type="button" class="btn primary stage-play" id="ai-stagePlay" disabled>▶ 開始還原動畫</button>
+<div class="toolbar"><button type="button" class="btn" id="ai-stagePrev" disabled>上一步</button><button type="button" class="btn" id="ai-stageNext" disabled>下一步</button><button type="button" class="btn" id="ai-stagePause" disabled>暫停</button><button type="button" class="btn" id="ai-stageReset" disabled>回到原狀</button></div>
+</div>
 <div class="cube-tools"><button class="btn" id="ai-viewFormula" hidden>查看完整公式</button><button class="btn" id="ai-viewReset">重設視角</button><button class="btn" id="ai-viewBack">看另一側</button><button class="btn" id="ai-zoomOut" aria-label="縮小">−</button><button class="btn" id="ai-zoomIn" aria-label="放大">+</button></div>
 <div class="muted">先選顏色，再點擊貼紙。拖曳可旋轉視角，包含背面及底面。</div>
 <div class="palette" id="ai-palette" aria-label="選擇顏色"></div><div class="counts" id="ai-counts"></div>
@@ -141,7 +156,7 @@
 <section class="card"><h2>還原步驟</h2><div class="notice" id="ai-status" role="status" aria-live="polite">請填入六面顏色，或載入亂序測試。</div>
 <div id="ai-current" class="current">—</div><div id="ai-step" class="muted">步驟 0 / 0</div><div class="progress"><i id="ai-progress"></i></div>
 <div id="ai-moves" class="move-list"><span class="muted">解算公式將顯示於此。</span></div>
-<div class="toolbar"><button class="btn" id="ai-prev" disabled>上一步</button><button class="btn" id="ai-next" disabled>下一步</button><button class="btn primary" id="ai-play" disabled>▶ 播放</button><button class="btn" id="ai-pause" disabled>暫停</button><button class="btn" id="ai-restart" disabled>重新播放</button></div>
+<div class="toolbar"><button class="btn" id="ai-prev" disabled>上一步</button><button class="btn" id="ai-next" disabled>下一步</button><button class="btn primary" id="ai-play" disabled>▶ 播放</button><button class="btn" id="ai-pause" disabled>暫停</button><button class="btn" id="ai-restart" disabled>回到原狀</button></div>
 <label class="speed"><span>播放速度</span><select id="ai-speed"><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="1.5">1.5×</option><option value="2">2×</option><option value="4">4×</option><option value="6">6×</option></select></label>
 <div class="divider"></div><div class="muted" id="ai-timing">1×：每 90° 0.80 秒；每次 90° 後停頓 0.20 秒（含 R2、U2 等中間停頓）。</div>
 <p class="muted" id="ai-notation" hidden>四階公式：R 為外層，2R 為靠右的內層，2R2 為內層轉 180°。四階採多路徑精簡解算，選擇已驗證的較短公式；不保證全域最少步數。</p></section>
@@ -260,7 +275,7 @@ function pointIn(p,poly){let sign=0;for(let i=0;i<poly.length;i++){const a=poly[
 let drag=null;
 canvas.addEventListener("pointerdown",e=>{if(e.button!==0)return;drag={id:e.pointerId,x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,moved:false};canvas.setPointerCapture(e.pointerId)});
 canvas.addEventListener("pointermove",e=>{if(!drag||drag.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(e.clientX-drag.ox,e.clientY-drag.oy)>5)drag.moved=true;if(drag.moved){yaw+=dx*.012;pitch=Math.max(-1.53,Math.min(1.53,pitch+dy*.012));draw()}drag.x=e.clientX;drag.y=e.clientY});
-canvas.addEventListener("pointerup",e=>{if(!drag||drag.id!==e.pointerId)return;let moved=drag.moved;drag=null;if(moved||solving||job||playing)return;let r=canvas.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top};const h=hit.slice().reverse().find(h=>pointIn(p,h.poly));if(h){invalidate();h.s.color=sel;render();status("已填色。完成六面後開始解算。")}});
+canvas.addEventListener("pointerup",e=>{if(!drag||drag.id!==e.pointerId)return;let moved=drag.moved;drag=null;if(moved||solving||job||playing||videoBusy)return;let r=canvas.getBoundingClientRect(),p={x:e.clientX-r.left,y:e.clientY-r.top};const h=hit.slice().reverse().find(h=>pointIn(p,h.poly));if(h){invalidate();h.s.color=sel;render();status("已填色。完成六面後開始解算。")}});
 canvas.addEventListener("pointercancel",()=>drag=null);
 canvas.addEventListener("wheel",e=>{e.preventDefault();zoom=Math.max(.65,Math.min(1.35,zoom-e.deltaY*.001));draw()},{passive:false});
 function status(text,kind=""){$("status").textContent=text;$("status").className="notice"+(kind?" "+kind:"")}
@@ -270,7 +285,7 @@ function paintPalette(){for(const [c,v] of Object.entries(PALETTE)){let b=docume
 function renderPalette(){for(const b of $("palette").children)b.setAttribute("aria-pressed",String(b.dataset.color===sel))}
 let formulaRef=null,formulaStep=-1;
 function syncFullFormula(){
- const ready=expected.length===solution.length+1&&!!initial&&!solving;
+ const ready=expected.length===solution.length+1&&!!initial&&!solving&&!videoBusy;
  const panel=$("formulaPanel"),grid=$("formulaGrid"),text=$("formulaText");
  panel.hidden=!ready;$("viewFormula").hidden=!ready;
  if(!ready){
@@ -291,6 +306,28 @@ function syncFullFormula(){
  $("formulaPlay").disabled=!solution.length||(playing&&!paused)||(!!job&&!paused);
  $("formulaPlay").textContent=paused?"▶ 繼續播放":playing?"正在播放":"▶ 播放還原動畫";
 }
+function showStage(){$("stage").scrollIntoView?.({behavior:"smooth",block:"start"})}
+function syncStageCommands(){
+ const ready=!!initial&&expected.length===solution.length+1&&!solving&&!videoBusy,has=ready&&solution.length>0;
+ const imported=videoCapturedCount()===6&&photoApplied.size===6;
+ let message="等待輸入魔方",detail="拍攝影片後會自動匯入 3D 魔方並準備公式。";
+ if(videoBusy){message="正在辨識影片";detail="完成後自動將色塊匯入 3D 魔方。"}
+ else if(solving){message=imported?"影片色塊已匯入 3D 魔方":"正在計算還原公式";detail="正在準備公式，魔方維持目前狀態。"}
+ else if(ready&&index===solution.length&&!job){message="魔方已還原";detail=solution.length?"全部 "+solution.length+" 步已完成。":"目前不需要轉動。"}
+ else if(has&&(playing||job&&!paused)){message="正在還原";detail="步驟 "+index+" / "+solution.length+" · "+(job?.move||solution[index]||"");}
+ else if(has&&paused){message="動畫已暫停";detail="步驟 "+index+" / "+solution.length+" · 按繼續播放。"}
+ else if(has){message=index===0?"公式已就緒 · 等待開始指令":"等待下一個指令";detail=(imported?"影片辨識結果已匯入 · ":"")+"共 "+solution.length+" 步，按「開始還原動畫」才會轉動。"}
+ else if(imported){message="影片色塊已匯入 3D 魔方";detail="可按開始解算，準備還原公式。"}
+ const m=$("stageState"),d=$("stageStateDetail");if(m.textContent!==message)m.textContent=message;if(d.textContent!==detail)d.textContent=detail;
+ $("stageCommand").className="stage-command"+(has&&!playing&&!job?" ready":"");
+ $("stageProgress").style.width=(solution.length?100*index/solution.length:0)+"%";
+ $("stagePlay").disabled=!has||playing||!!job&&!paused;
+ $("stagePlay").textContent=paused?"▶ 繼續播放":ready&&index===solution.length&&solution.length?"▶ 再次播放":"▶ 開始還原動畫";
+ $("stagePrev").disabled=!has||playing||!!job||index===0;
+ $("stageNext").disabled=!has||playing||!!job||index>=solution.length;
+ $("stagePause").disabled=solving||videoBusy||paused||(!job&&!playing);
+ $("stageReset").disabled=!ready||!solution.length;
+}
 function showFullFormula(){if(!$("formulaPanel").hidden)$("formulaPanel").scrollIntoView?.({behavior:"smooth",block:"start"})}
 async function copyFullFormula(){
  if(!solution.length)return;const content=solution.join(" "),feedback=$("formulaFeedback"),field=$("formulaText");
@@ -307,19 +344,20 @@ $("progress").style.width=(solution.length?100*index/solution.length:0)+"%";
 $("current").textContent=job?job.move:(index<solution.length?solution[index]:(solution.length?"✓":"—"));
 $("stageLabel").textContent=job?(paused?"已暫停 "+job.move:gapUntil?"短暫停頓 · 準備第二次 90°":"正在轉動 "+job.move):(playing?"短暫停頓 · 準備下一步":solution.length&&index<solution.length?"等待播放 · 可拖曳旋轉":"點擊填色 · 拖曳旋轉");
 $("moves").replaceChildren();if(!solution.length){let x=document.createElement("span");x.className="muted";x.textContent="解算公式將顯示於此。";$("moves").append(x)}else solution.forEach((m,i)=>{let x=document.createElement("span");x.className="move"+(i<index?" done":i===index?" active":"");x.textContent=m;$("moves").append(x)});
-$("prev").disabled=!!job||playing||solving||index===0;$("next").disabled=!!job||playing||solving||index>=solution.length;
-$("play").disabled=solving||!solution.length||(playing&&!paused)||(!!job&&!paused);$("play").textContent=paused?"▶ 繼續":"▶ 播放";
-$("pause").disabled=solving||paused||(!job&&!playing);$("restart").disabled=solving||!initial;
-$("order").disabled=solving||!!job||playing;$("solve").disabled=solving||!!job||playing;$("sample").disabled=solving;$("solved").disabled=solving;$("clear").disabled=solving;syncFullFormula();syncPhotoControls();
+$("prev").disabled=videoBusy||!!job||playing||solving||index===0;$("next").disabled=videoBusy||!!job||playing||solving||index>=solution.length;
+$("play").disabled=videoBusy||solving||!solution.length||(playing&&!paused)||(!!job&&!paused);$("play").textContent=paused?"▶ 繼續":"▶ 播放";
+$("pause").disabled=solving||paused||(!job&&!playing);$("restart").disabled=videoBusy||solving||!initial;
+$("order").disabled=videoBusy||solving||!!job||playing;$("solve").disabled=videoBusy||solving||!!job||playing;$("sample").disabled=videoBusy||solving;$("solved").disabled=videoBusy||solving;$("clear").disabled=videoBusy||solving;syncFullFormula();syncPhotoControls();
 }
 function setState(stickers,knownSolution=null){invalidate();pieces=makeCube(stickers);known=knownSolution;resetPhotos();render()}
 const SAMPLE="R U F2 R2 U' L D B2 R' F U2 R2".split(" ");
 function loadSample(){const seq=cubeN===4?"R U 2R F2".split(" "):cubeN===2?"R U F2 R2 U' F R' U2 F' R2".split(" "):SAMPLE;let p=makeCube(fromDefault());seq.forEach(m=>apply(p,m));let s=getStickers(p);setState(s,cubeN===3?{input:s.join(""),moves:invert(seq)}:null);status("已載入合法亂序。先開始解算，完成後按「播放」測試完整動畫。")}
 function validateSolution(moves,input,external){const model=makeCube(getStickers(pieces));let out=[input];for(const m of moves){apply(model,m);out.push(facelets(getStickers(model)))}if(out.at(-1)!==solvedFacelets())throw Error("解算公式未能還原輸入狀態。");if(external&&JSON.stringify(out)!==JSON.stringify(external))throw Error("3D 幾何與解算器步驟不同，已停止。");return out}
-function acceptMoves(moves,input,external){expected=validateSolution(moves,input,external);solution=moves;initial=getStickers(pieces);index=0;solving=false;playing=false;paused=false;gapUntil=0;render();showFullFormula();if(videoCapturedCount()===6&&photoApplied.size===6){
+function acceptMoves(moves,input,external){expected=validateSolution(moves,input,external);solution=moves;initial=getStickers(pieces);index=0;solving=false;playing=false;paused=false;gapUntil=0;render();if(videoCapturedCount()===6&&photoApplied.size===6){
+ showStage();
  const l=videoLayouts[videoLayoutIndex],note=(l?.repairCount?" · 校正 "+l.repairCount+" 格":"")+(videoAmbiguous?" · 採用候選排列":"");
- videoStatus("還原公式已完成"+note+(moves.length?" · 請按播放":" · 魔方已完成"));
- }
+ videoStatus("還原公式已完成"+note+(moves.length?" · 等待開始指令":" · 魔方已完成"));
+ }else showFullFormula();
  if(!moves.length){status("魔方已經完成。","good");return}status((known&&getStickers(pieces).join("")===known.input?"測試範例：已驗證逆向還原公式，":"解算成功，")+"共 "+moves.length+" 個公式步驟；請按「播放」開始還原。","good")}
 const workerSource=`
 self.onmessage=e=>{try{
@@ -571,14 +609,14 @@ status("正在計算三階還原公式，首次建表需要數秒。");const tok
 const fail=message=>{if(token!==epoch)return;clearWorker();solving=false;render();status(message,"error")};
 worker.onerror=()=>fail("三階解算器正在等待重新執行，請按開始解算。");worker.onmessage=e=>{if(token!==epoch)return;clearWorker();if(e.data.error){fail(e.data.error);return}try{acceptMoves(e.data.moves,input,e.data.states)}catch(err){fail(err.message)}};watchdog=setTimeout(()=>fail("三階解算需要更多時間，請重新開始。"),90000);worker.postMessage(input)
 }catch(err){solving=false;render();status(err.message,"error")}}
-function begin(dir){if(job||solving)return;gapUntil=0;const target=index+dir;if(target<0||target>solution.length)return;const original=solution[dir>0?index:index-1],move=dir>0?original:inverse(original),t=parse(move);job={...t,total:t.turns,part:0,fraction:0,elapsed:0,target,move};paused=false;last=0;render();raf=requestAnimationFrame(tick)}
+function begin(dir){if(job||solving||videoBusy)return;gapUntil=0;const target=index+dir;if(target<0||target>solution.length)return;const original=solution[dir>0?index:index-1],move=dir>0?original:inverse(original),t=parse(move);job={...t,total:t.turns,part:0,fraction:0,elapsed:0,target,move};paused=false;last=0;render();raf=requestAnimationFrame(tick)}
 function tick(ts){if(!job||paused)return;if(gapUntil){if(ts<gapUntil){raf=requestAnimationFrame(tick);return}gapUntil=0;last=0;render()}if(!last)last=ts;const dt=Math.min(50,Math.max(0,ts-last));last=ts;job.elapsed+=dt*speed;job.fraction=Math.min(1,job.elapsed/800);draw();
 if(job.fraction>=1){quarter(pieces,job.move);job.part++;job.fraction=0;job.elapsed=0;last=0;draw();if(job.part>=job.total){index=job.target;job=null;const actual=facelets(getStickers(pieces));if(actual!==expected[index]){playing=false;paused=false;render();status("步驟驗證失敗，已停止播放；未用替換圖案掩蓋錯誤。","error");return}render();if(index===solution.length){playing=false;status("CUBE SOLVED! 魔方已成功還原。","good");render();return}if(playing){gapUntil=ts+MOVE_GAP_MS;raf=requestAnimationFrame(waitBetweenMoves)}return}else{gapUntil=ts+MOVE_GAP_MS;render()}}
 raf=requestAnimationFrame(tick)}
 function waitBetweenMoves(ts){if(!playing||paused||job)return;if(ts>=gapUntil){gapUntil=0;begin(1)}else raf=requestAnimationFrame(waitBetweenMoves)}
-function startPlay(){if(!solution.length||solving||playing)return;if(paused&&job){paused=false;playing=true;last=0;render();raf=requestAnimationFrame(tick);return}if(job)return;if(index===solution.length){pieces=makeCube(initial);index=0}playing=true;paused=false;status("正在播放還原動畫。","good");begin(1)}
+function startPlay(){if(!solution.length||solving||playing||videoBusy)return;if(paused&&job){paused=false;playing=true;last=0;render();raf=requestAnimationFrame(tick);return}if(job)return;if(index===solution.length){pieces=makeCube(initial);index=0}playing=true;paused=false;status("正在播放還原動畫。","good");begin(1)}
 function pause(){if(!job&&!playing)return;paused=true;playing=false;last=0;gapUntil=0;cancelAnimationFrame(raf);render();status("已暫停，可從目前角度繼續。")}
-function restart(){cancelAnimationFrame(raf);gapUntil=0;job=null;last=0;paused=false;playing=false;if(!initial)return;pieces=makeCube(initial);index=0;render();startPlay()}
+function restart(){if(videoBusy||solving)return;cancelAnimationFrame(raf);gapUntil=0;job=null;last=0;paused=false;playing=false;if(!initial)return;pieces=makeCube(initial);index=0;render();status("已回到原始魔方 · 等待開始指令。","good")}
 function changeOrder(n){if(![2,3,4].includes(n))return;invalidate();cubeN=n;updateSlots();known=null;pieces=makeCube();yaw=-.62;pitch=.48;zoom=1;canvas.setAttribute("aria-label","可旋轉及填色的"+(n===2?"二":n===4?"四":"三")+"階魔方");$("order").value=String(n);$("notation").hidden=n!==4;resetPhotos();render();status("已切換至"+(n===2?"二階 2×2":n===4?"四階 4×4":"三階 3×3")+"，請填入六面顏色，或載入亂序測試。")}
 // Local photo recognition. One photograph per face, manually adjustable projective grid.
 const PHOTO_ORDER=["F","R","B","L","U","D"];
@@ -686,7 +724,7 @@ function syncPhotoControls(){
  $("photoFill").style.width=(photoApplied.size/6*100)+"%";
  $("photoFaceTitle").textContent=photoFace+" · "+FACE_NAMES[photoFace];
  const [t,right]=FACE_EDGES[photoFace];$("photoOrientation").textContent="照片上緣朝 "+t+"（"+FACE_NAMES[t]+"），右緣朝 "+right+"（"+FACE_NAMES[right]+"）。";
- syncCameraControls(blocked);syncVideoControls(blocked);$("photoEditor").hidden=!r||cameraLive();
+ syncCameraControls(blocked);syncVideoControls(blocked);$("photoEditor").hidden=!r||cameraLive();syncStageCommands();
 }
 // Live camera: HTTPS getUserMedia plus native photo picker fallback.
 // Only capture after the video has real dimensions and a decoded frame.
@@ -1604,7 +1642,7 @@ function resetVideoLayouts(){
 async function autoExtractVideo(){
  if(!videoAvailable()||photoBlocked()||photoLoading||videoBusy)return;
  const ticket=++videoTicket,n=cubeN,duration=scanVideo.duration;
- videoBusy=true;videoInternalSeek=true;releaseCamera();cameraStatus("");resetVideoLayouts();clearVideoReview();syncPhotoControls();
+ videoBusy=true;videoInternalSeek=true;releaseCamera();cameraStatus("");resetVideoLayouts();clearVideoReview();invalidate();known=null;pieces=makeCube();photoApplied.clear();render();
  try{
   videoStatus("正在載入 OpenCV.js 辨識引擎…");const usingCV=await ensureOpenCV();if(ticket!==videoTicket)return;
   await primeVideoDecoder(ticket);if(ticket!==videoTicket)return;
@@ -1702,7 +1740,7 @@ async function applyVideoAll(){
   const layout=videoLayouts[videoLayoutIndex],adjusted=layout?.repairCount||0;
   releaseCamera();cameraStatus("");scanVideo.pause();invalidate();known=null;pieces=makeCube(stickers);photoApplied=new Set(PHOTO_ORDER);yaw=-.62;pitch=.48;zoom=1;
   render();videoStatus("六面已自動匯入"+(adjusted?" · 校正 "+adjusted+" 格":"")+(videoAmbiguous?" · 使用最符合辨識結果的候選排列":"")+" · 正在計算還原公式…");
-  photoMessage("六面已匯入 3D 魔方。");solve();
+  photoMessage("六面已匯入 3D 魔方。");$("photoPanel").open=false;solve();showStage();
  }catch(e){videoBusy=false;syncPhotoControls();videoStatus("已保留辨識結果，可再次開始解算。")}
 }
 function chooseVideoSolution(index){if(videoBusy||photoBlocked()||index<0||index>=videoLayouts.length)return;selectVideoLayout(index);applyVideoAll()}
@@ -1819,6 +1857,8 @@ $("photoRotate").onclick=rotatePhoto;$("photoScan").onclick=rescanPhoto;$("photo
 $("order").onchange=e=>changeOrder(Number(e.target.value));
 $("sample").onclick=loadSample;$("solved").onclick=()=>{setState(fromDefault());status("已載入完成狀態，可直接修改顏色。")};$("clear").onclick=()=>{setState(null);status("已清空所有顏色。")};$("solve").onclick=solve;$("prev").onclick=()=>{playing=false;begin(-1)};$("next").onclick=()=>{playing=false;begin(1)};$("play").onclick=startPlay;$("pause").onclick=pause;$("restart").onclick=restart;
 $("speed").onchange=e=>{speed=Number(e.target.value);$("timing").textContent=speed+"×：每 90° "+(.8/speed).toFixed(2)+" 秒；180° 總計 "+(1.6/speed+.2).toFixed(2)+" 秒（含中間停頓）；每次 90° 後停頓 0.20 秒。"};
+$("stagePlay").onclick=startPlay;$("stagePause").onclick=pause;$("stageReset").onclick=restart;
+$("stagePrev").onclick=()=>{playing=false;begin(-1)};$("stageNext").onclick=()=>{playing=false;begin(1)};
 $("formulaCopy").onclick=copyFullFormula;
 $("formulaView").onclick=()=>$("stage").scrollIntoView?.({behavior:"smooth",block:"start"});
 $("formulaPlay").onclick=()=>{startPlay();$("stage").scrollIntoView?.({behavior:"smooth",block:"start"})};
