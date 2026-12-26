@@ -14,12 +14,23 @@
 #page-solver .photo-target{margin:10px 0;background:#0a1523;padding:10px;border-radius:9px;border:1px solid #26445b}#page-solver .photo-target strong{font-size:17px;color:#00d9ff}#page-solver .photo-target div{font-size:12px;color:#b6c7dc}
 #page-solver .photo-actions .btn{flex:1}#page-solver .photo-preview{margin:10px 0;border:1px solid #35546b;background:#07121c;border-radius:8px;overflow:hidden}#page-solver #ai-photoCanvas{display:block;width:100%;height:auto;max-height:none;cursor:crosshair;touch-action:none}#page-solver .photo-tools .btn{padding:7px 9px;font-size:12px}#page-solver .photo-apply{width:100%;margin:10px 0 0}
 #page-solver .photo-status{font-size:13px;color:var(--green);margin:10px 0;overflow-wrap:anywhere}#page-solver .photo-status.error{color:#ffca6d}
+#page-solver .camera-entry{display:grid;gap:8px}#page-solver .camera-open{width:100%;font-weight:800;font-size:15px;padding:12px}
+#page-solver .camera-secondary .camera-file{flex:1;position:relative;overflow:hidden;text-align:center;padding:10px 8px;min-width:0;white-space:nowrap}
+#page-solver .camera-file input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;z-index:2}
+#page-solver .camera-file:focus-within{outline:2px solid var(--cyan);outline-offset:2px}#page-solver .camera-file[data-disabled="true"]{opacity:.38;cursor:not-allowed}
+#page-solver .camera-status{font-size:13px;line-height:1.6;color:#8fe1f0;margin:10px 0}#page-solver .camera-status.error{color:#ffcb7b;background:#302319;padding:9px;border:1px solid #6e4d27;border-radius:8px}
+#page-solver .camera-preview{position:relative;aspect-ratio:1;max-width:100%;background:#06101c;border:1px solid #345d70;border-radius:12px;overflow:hidden;margin:9px 0}
+#page-solver .camera-preview video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#06101c}
+#page-solver .camera-guide{position:absolute;inset:8%;border:2px solid #00e5ff;background-image:linear-gradient(to right,#00e5ff99 1px,transparent 1px),linear-gradient(to bottom,#00e5ff99 1px,transparent 1px);box-shadow:0 0 0 100vmax #0004;pointer-events:none}
+#page-solver .camera-live-tag{position:absolute;top:8px;left:8px;padding:3px 7px;background:#07121ed9;border:1px solid #315466;border-radius:6px;color:#00e5a0;font:700 10px/1.4 system-ui;pointer-events:none}
+#page-solver .camera-shutter-row .camera-shutter{flex:1;font-size:16px;padding:11px}#page-solver .camera-stop{width:100%;margin-top:8px}#page-solver .camera-resume{width:100%;margin:5px 0}
+#page-solver [hidden]{display:none!important}
 </style></head><body><main><header><div class="logo" aria-hidden="true">✣</div><div><strong>CUBE WORLD</strong><small>2×2 · 3×3 · 4×4</small></div></header><h1>AI 魔方還原</h1>
 <section id="page-solver">
 <p class="solver-intro">拍照辨識或手動填色，使用同一顆 3D 魔方完成還原。</p>
 <div class="layout">
 <section class="card"><h2>魔方顏色輸入</h2><label class="speed"><span>魔方階數</span><select id="ai-order"><option value="3" selected>三階 3×3</option><option value="2">二階 2×2</option><option value="4">四階 4×4</option></select></label>
-<details class="photo-panel" id="ai-photoPanel">
+<details class="photo-panel" id="ai-photoPanel" open>
 <summary><span class="photo-symbol" aria-hidden="true">◎</span><span><strong>拍照／上傳辨識</strong><small>拍攝六面，自動填入 3D 魔方</small></span><span class="photo-chevron">⌄</span></summary>
 <div class="photo-body">
 <p class="muted">先固定前面 F 與上面 U 的方向，依照提示拍攝六張單面照片。只移動相機或整顆魔方，請勿轉動魔方的任何一層。</p>
@@ -28,10 +39,26 @@
 <button class="btn photo-face" id="ai-photoFaceF" type="button">F 前面</button><button class="btn photo-face" id="ai-photoFaceR" type="button">R 右面</button><button class="btn photo-face" id="ai-photoFaceB" type="button">B 後面</button><button class="btn photo-face" id="ai-photoFaceL" type="button">L 左面</button><button class="btn photo-face" id="ai-photoFaceU" type="button">U 上面</button><button class="btn photo-face" id="ai-photoFaceD" type="button">D 下面</button>
 </div>
 <div class="photo-target"><strong id="ai-photoFaceTitle">F · 前面</strong><div id="ai-photoOrientation">照片上緣朝 U（上面），右緣朝 R（右面）。</div></div>
-<div class="toolbar photo-actions">
-<button type="button" class="btn primary" id="ai-photoCaptureBtn">📷 拍照</button><button type="button" class="btn" id="ai-photoUploadBtn">↑ 上傳照片</button>
-<input id="ai-photoCapture" type="file" accept="image/*" capture="environment" hidden><input id="ai-photoUpload" type="file" accept="image/*" hidden>
+<div class="camera-entry">
+<button type="button" class="btn primary camera-open" id="ai-photoCaptureBtn">啟動即時相機</button>
+<div class="toolbar camera-secondary">
+<label class="btn camera-file" id="ai-nativeLabel">📷 手機拍照<input id="ai-photoCapture" type="file" accept="image/*" capture="environment" aria-label="使用手機相機拍照"></label>
+<label class="btn camera-file" id="ai-uploadLabel">↑ 相簿上傳<input id="ai-photoUpload" type="file" accept="image/*" aria-label="從相簿上傳照片"></label>
 </div>
+</div>
+<p class="camera-status" id="ai-cameraStatus" role="status" aria-live="polite" hidden></p>
+<div id="ai-cameraStage" hidden>
+<div class="camera-preview">
+<video id="ai-cameraVideo" autoplay muted playsinline webkit-playsinline aria-label="即時相機預覽"></video>
+<div id="ai-cameraGuide" class="camera-guide" aria-hidden="true"></div>
+<span class="camera-live-tag" id="ai-cameraLiveTag" hidden>● LIVE</span>
+</div>
+<p class="muted">把魔方的完整一面對齊藍色外框，保持相機與面平行。</p>
+<button class="btn camera-resume" type="button" id="ai-cameraPlayback" hidden>顯示相機畫面</button>
+<div class="toolbar camera-shutter-row"><button type="button" class="btn primary camera-shutter" id="ai-cameraShoot" disabled>● 拍攝這一面</button><button type="button" class="btn" id="ai-cameraFlip">切換鏡頭</button></div>
+</div>
+<button class="btn camera-stop" type="button" id="ai-cameraStop" hidden>關閉相機</button>
+<p class="muted">若即時相機沒有反應，改按「手機拍照」或「相簿上傳」。相機需在 HTTPS 網站允許權限。</p>
 <p class="muted">使用均勻光線、避免反光與陰影。一張照片只拍一面，讓完整貼紙方格填滿畫面。</p>
 <div id="ai-photoEditor" hidden>
 <div class="photo-preview"><canvas id="ai-photoCanvas" aria-label="照片辨識框線：拖曳四角對齊魔方外框"></canvas></div>
@@ -439,7 +466,7 @@ function startFourSolve(input){
  worker.onerror=()=>fail("四階解算器執行失敗。");worker.onmessage=e=>{if(token!==epoch)return;clearWorker();if(e.data.error){fail(e.data.error);return}try{acceptMoves(e.data.moves,input)}catch(err){fail(err.message)}};
  watchdog=setTimeout(()=>fail("四階解算超時，請重試。"),90000);worker.postMessage({input});
 }
-function solve(){if(solving||job||playing)return;yaw=-.62;pitch=.48;zoom=1;draw();try{const input=facelets(getStickers(pieces));verify(input);const savedKnown=known;invalidate();initial=getStickers(pieces);solving=true;render();if(input===solvedFacelets()){acceptMoves([],input);return}
+function solve(){if(solving||job||playing)return;if(cameraStream||cameraOpening)closeCamera("已關閉相機，開始檢查魔方。");yaw=-.62;pitch=.48;zoom=1;draw();try{const input=facelets(getStickers(pieces));verify(input);const savedKnown=known;invalidate();initial=getStickers(pieces);solving=true;render();if(input===solvedFacelets()){acceptMoves([],input);return}
 if(cubeN===2){startTwoSolve(input);return}if(cubeN===4){startFourSolve(input);return}
 if(savedKnown&&getStickers(pieces).join("")===savedKnown.input){acceptMoves(savedKnown.moves,input);return}
 status("正在載入 Kociemba 解算器並計算還原公式，首次使用可能需要數秒。");const token=epoch,url=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));worker=new Worker(url);URL.revokeObjectURL(url);
@@ -550,16 +577,128 @@ function photoMessage(message,error=false){
 }
 function photoBlocked(){return solving||!!job||playing}
 function syncPhotoControls(){
+ if(photoBlocked()&&(cameraStream||cameraOpening))releaseCamera();
  const blocked=photoBlocked()||photoLoading,r=photoRecords[photoFace];
  for(const f of PHOTO_ORDER){const b=$("photoFace"+f);b.disabled=blocked;b.textContent=f+" "+FACE_NAMES[f]+(photoApplied.has(f)?" ✓":"");b.setAttribute("aria-pressed",String(f===photoFace));b.className="btn photo-face"+(photoApplied.has(f)?" applied":"")}
- for(const id of ["photoCaptureBtn","photoUploadBtn","photoCapture","photoUpload"])$(id).disabled=blocked;
+ for(const id of ["photoCapture","photoUpload"])$(id).disabled=blocked;
+ for(const id of ["nativeLabel","uploadLabel"])$(id).setAttribute("data-disabled",String(blocked));
  for(const id of ["photoAuto","photoReset","photoRotate","photoScan","photoApply"])$(id).disabled=blocked||!r;
  $("photoProgress").textContent=photoApplied.size+" / 6 面已匯入";
  $("photoFill").style.width=(photoApplied.size/6*100)+"%";
  $("photoFaceTitle").textContent=photoFace+" · "+FACE_NAMES[photoFace];
  const [t,right]=FACE_EDGES[photoFace];$("photoOrientation").textContent="照片上緣朝 "+t+"（"+FACE_NAMES[t]+"），右緣朝 "+right+"（"+FACE_NAMES[right]+"）。";
- $("photoEditor").hidden=!r;
+ syncCameraControls(blocked);$("photoEditor").hidden=!r||cameraLive();
 }
+// Live camera: HTTPS getUserMedia plus native photo picker fallback.
+// Only capture after the video has real dimensions and a decoded frame.
+const cameraVideo=$("cameraVideo");
+let cameraStream=null,cameraOpening=false,cameraTicket=0,cameraMode="review",cameraFacing="environment";
+const cameraLive=()=>cameraMode==="live"&&(cameraOpening||!!cameraStream);
+function cameraReady(){return !!cameraStream&&cameraMode==="live"&&cameraVideo.readyState>=2&&cameraVideo.videoWidth>0&&cameraVideo.videoHeight>0}
+function cameraStatus(text,error=false){$("cameraStatus").textContent=text;$("cameraStatus").className="camera-status"+(error?" error":"");$("cameraStatus").hidden=!text}
+function stopCameraTracks(stream){if(stream)for(const track of stream.getTracks())track.stop()}
+function releaseCamera(){
+ cameraTicket++;cameraOpening=false;const stream=cameraStream;cameraStream=null;cameraMode="review";
+ if(stream){try{cameraVideo.pause()}catch{};cameraVideo.srcObject=null;stopCameraTracks(stream)}
+}
+function closeCamera(message="相機已關閉。"){
+ releaseCamera();cameraStatus(message);syncPhotoControls();drawPhoto()
+}
+function syncCameraControls(blocked){
+ const live=cameraLive(),ready=cameraReady();
+ $("cameraStage").hidden=!live;$("cameraLiveTag").hidden=!ready;
+ $("cameraGuide").style.backgroundSize=(100/cubeN)+"% "+(100/cubeN)+"%";
+ $("cameraGuide").style.setProperty?.("--grid-n",String(cubeN));
+ $("cameraShoot").disabled=blocked||!ready;
+ $("cameraStop").disabled=false;$("cameraStop").hidden=!cameraOpening&&!cameraStream;
+ $("cameraFlip").disabled=blocked||cameraOpening||!cameraStream;
+ $("cameraPlayback").hidden=!cameraStream||!live||ready;
+ $("cameraPlayback").disabled=blocked||!cameraStream;
+ $("photoCaptureBtn").disabled=blocked||cameraOpening;
+ $("photoCaptureBtn").textContent=cameraOpening?"正在啟動相機…":cameraStream?(live?"相機已開啟":"重新拍攝"):"啟動即時相機";
+ $("cameraStatus").hidden=!$("cameraStatus").textContent;
+}
+function cameraErrorMessage(e){
+ switch(e?.name){
+  case "NotAllowedError":case "PermissionDeniedError":return "相機權限未允許。請在 Safari／Chrome 的網站設定允許相機，或使用「手機拍照」／「相簿上傳」。";
+  case "NotFoundError":case "DevicesNotFoundError":return "找不到可用相機。若沒有攝影機，可直接使用相簿上傳。";
+  case "NotReadableError":case "TrackStartError":return "相機可能正被其他程式使用，請關閉其他相機程式再試。也可使用手機拍照或相簿上傳。";
+  case "OverconstrainedError":return "相機不支援指定設定，請用手機拍照或相簿上傳。";
+  case "SecurityError":return "此頁面不允許使用相機。請直接在瀏覽器開啟 HTTPS 網站。";
+  default:return "無法開啟相機"+(e?.name?"（"+e.name+"）":"")+"。請使用下方手機拍照或相簿上傳。"
+ }
+}
+async function playCameraVideo(){
+ if(!cameraStream)return;
+ try{await cameraVideo.play()}catch{cameraStatus("預覽尚未啟動，請按「顯示相機畫面」或改用手機拍照。",true)}
+ syncPhotoControls();
+}
+async function openCamera(){
+ if(photoBlocked()||photoLoading||cameraOpening)return;
+ if(cameraStream){
+  cameraMode="live";cameraStatus(cameraReady()?"將這一面對準方格，按下快門。":"相機已連線，正在等待畫面…");syncPhotoControls();await playCameraVideo();return;
+ }
+ // File previews and embedded iframes often prohibit camera streaming. Native
+ // camera/gallery controls remain usable even if streaming is unavailable.
+ if(typeof navigator==="undefined"||!navigator.mediaDevices||typeof navigator.mediaDevices.getUserMedia!=="function"){
+  cameraStatus("目前頁面無法使用即時相機。請直接用 Safari／Chrome 開啟 GitHub Pages 的 HTTPS 網址，或按下方「手機拍照」。",true);syncPhotoControls();return;
+ }
+ if(typeof isSecureContext!=="undefined"&&!isSecureContext){
+  cameraStatus("即時相機需要 HTTPS。請開啟 GitHub Pages 網址，或使用手機拍照／相簿上傳。",true);syncPhotoControls();return;
+ }
+ const token=++cameraTicket;cameraOpening=true;cameraMode="live";
+ cameraStatus("正在要求相機權限，請選擇「允許」。");syncPhotoControls();
+ let stream=null;
+ try{
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:cameraFacing},width:{ideal:1280},height:{ideal:1280}}})}
+  catch(e){
+   if(!["OverconstrainedError","NotFoundError","DevicesNotFoundError","TypeError"].includes(e?.name))throw e;
+   if(token!==cameraTicket)return;
+   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:true});
+  }
+  if(token!==cameraTicket||photoBlocked()){stopCameraTracks(stream);return}
+  cameraStream=stream;cameraOpening=false;
+  const tracks=stream.getVideoTracks?stream.getVideoTracks():stream.getTracks();
+  for(const track of tracks)track.addEventListener?.("ended",()=>{if(cameraStream===stream){closeCamera("相機已中斷，請重新啟動或使用手機拍照。")}});
+  cameraVideo.muted=true;cameraVideo.playsInline=true;cameraVideo.srcObject=stream;
+  cameraStatus("相機已連線，正在等待畫面…");syncPhotoControls();
+  await playCameraVideo();
+ }catch(e){
+  if(stream&&stream!==cameraStream)stopCameraTracks(stream);
+  if(token!==cameraTicket)return;releaseCamera();cameraStatus(cameraErrorMessage(e),true);syncPhotoControls();drawPhoto();
+ }
+}
+function cameraFrameRecord(video,n){
+ const w=video.videoWidth,h=video.videoHeight;
+ if(!(w>0&&h>0))throw Error("相機畫面尚未準備好。");
+ // The preview uses object-fit: cover inside a square. Capture exactly the
+ // same central square, and exactly the same 84% framing guide.
+ const side=Math.min(w,h),size=Math.min(1100,side),src=document.createElement("canvas");src.width=src.height=Math.round(size);
+ const ctx=src.getContext("2d",{willReadFrequently:true});
+ ctx.drawImage(video,(w-side)/2,(h-side)/2,side,side,0,0,src.width,src.height);
+ const data=ctx.getImageData(0,0,src.width,src.height),a=src.width*.08,b=src.width*.92,quad=[[a,a],[b,a],[b,b],[a,b]];
+ return {src,data,quad,result:scanPhotoPixels(data,quad,n)}
+}
+function shootCamera(){
+ if(photoBlocked()||photoLoading)return;
+ if(!cameraReady()){cameraStatus("相機畫面還沒準備好，請等待或重新啟動。",true);return}
+ try{
+  photoRecords[photoFace]=cameraFrameRecord(cameraVideo,cubeN);cameraMode="review";
+  cameraStatus("已拍照。確認辨識結果後即可繼續下一面；相機仍開啟。");syncPhotoControls();drawPhoto();photoResultMessage();
+ }catch(e){cameraStatus(e.message||"拍攝失敗，請重試。",true)}
+}
+function cameraFrameUpdate(){
+ if(!cameraStream)return;
+ if(cameraReady()){cameraStatus("將 "+photoFace+" 面的完整方格對準框線，再按下快門。")}
+ syncPhotoControls()
+}
+for(const evt of ["loadedmetadata","loadeddata","canplay","playing","resize"])cameraVideo.addEventListener(evt,cameraFrameUpdate);
+$("photoCaptureBtn").onclick=openCamera;
+$("cameraShoot").onclick=shootCamera;$("cameraStop").onclick=()=>closeCamera();$("cameraPlayback").onclick=playCameraVideo;
+$("cameraFlip").onclick=()=>{cameraFacing=cameraFacing==="environment"?"user":"environment";releaseCamera();openCamera()};
+$("photoPanel").addEventListener("toggle",()=>{if(!$("photoPanel").open&&(cameraStream||cameraOpening))closeCamera()});
+window.addEventListener("pagehide",releaseCamera);
+document.addEventListener("visibilitychange",()=>{if(document.hidden&&cameraStream)closeCamera("相機已暫停。返回頁面後可重新啟動。")});
 function drawPhoto(){
  const r=photoRecords[photoFace];if(!r)return;
  const {src,quad,result}=r,w=src.width,h=src.height;
@@ -591,18 +730,19 @@ function photoResultMessage(){
 }
 function selectPhotoFace(f){
  if(photoBlocked()||photoLoading)return;
- photoFace=f;photoDrag=null;syncPhotoControls();drawPhoto();if(photoRecords[f])photoResultMessage();else photoMessage("請選擇或拍攝 "+FACE_NAMES[f]+"（"+f+"）的清楚正面照片。")
+ photoFace=f;photoDrag=null;if(cameraStream)cameraMode=photoRecords[f]?"review":"live";syncPhotoControls();drawPhoto();if(photoRecords[f])photoResultMessage();else {if(cameraLive())cameraStatus("將 "+f+" 面對準框線，再按下快門。");photoMessage("請選擇或拍攝 "+FACE_NAMES[f]+"（"+f+"）的清楚正面照片。")}
 }
 function resetPhotos(){
- photoGeneration++;photoLoading=false;photoRecords={};photoApplied=new Set();photoFace="F";photoDrag=null;
+ releaseCamera();cameraStatus("");photoGeneration++;photoLoading=false;photoRecords={};photoApplied=new Set();photoFace="F";photoDrag=null;
  syncPhotoControls();photoMessage("從前面 F 開始，依序拍攝六面。")
 }
 async function loadPhoto(file){
  if(!file||photoBlocked()||photoLoading)return;
+ releaseCamera();cameraStatus("");
  const generation=++photoGeneration,f=photoFace,n=cubeN;photoLoading=true;syncPhotoControls();photoMessage("正在讀取照片並辨識顏色…");let bitmap=null,url=null;
  try{
   if(typeof createImageBitmap==="function"){try{bitmap=await createImageBitmap(file)}catch{}}
-  if(!bitmap){url=URL.createObjectURL(file);bitmap=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error("無法讀取圖片，請改用 JPG 或 PNG。"));img.src=url})}
+  if(!bitmap){try{url=URL.createObjectURL(file);bitmap=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error("無法讀取圖片，請改用 JPG 或 PNG。"));img.src=url})}catch(e){if(typeof FileReader==="undefined")throw e;bitmap=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(Error("照片讀取失敗。"));reader.onload=()=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error("無法讀取圖片，請以 JPG／PNG 格式重新上傳；iPhone 的 HEIC 照片可改用即時相機。"));img.src=reader.result};reader.readAsDataURL(file)})}}
   if(generation!==photoGeneration||n!==cubeN||photoBlocked())return;
   const ow=bitmap.width||bitmap.naturalWidth,oh=bitmap.height||bitmap.naturalHeight;
   if(Math.min(ow,oh)<40)throw Error("照片太小，請重新拍攝。");
@@ -629,7 +769,7 @@ function applyPhoto(){
  status(all?"六面照片已匯入。請確認各色數量及 3D 貼紙，再開始解算。":"已匯入 "+f+" "+FACE_NAMES[f]+"，可直接在 3D 魔方修正顏色。",all?"good":"");
  const start=PHOTO_ORDER.indexOf(f);let next=null;
  for(let k=1;k<=6;k++){const x=PHOTO_ORDER[(start+k)%6];if(!photoApplied.has(x)){next=x;break}}
- if(next){selectPhotoFace(next);photoMessage("已確認 "+f+" 面。接著拍攝 "+next+" "+FACE_NAMES[next]+"。")}else photoMessage("六面匯入完成！檢查 3D 魔方或直接按「檢查並開始解算」。");
+ if(next){selectPhotoFace(next);photoMessage("已確認 "+f+" 面。接著拍攝 "+next+" "+FACE_NAMES[next]+"。")}else {releaseCamera();cameraStatus("六面拍攝完成，相機已關閉。");photoMessage("六面匯入完成！檢查 3D 魔方或直接按「檢查並開始解算」。");}
  syncPhotoControls();
 }
 function photoPointer(e){
@@ -648,7 +788,6 @@ photoCanvas.addEventListener("pointermove",e=>{
 function endPhotoDrag(e){if(!photoDrag||photoDrag.id!==e.pointerId)return;photoDrag=null;rescanPhoto()}
 photoCanvas.addEventListener("pointerup",endPhotoDrag);photoCanvas.addEventListener("pointercancel",endPhotoDrag);
 for(const f of PHOTO_ORDER)$("photoFace"+f).onclick=()=>selectPhotoFace(f);
-$("photoCaptureBtn").onclick=()=>$("photoCapture").click();$("photoUploadBtn").onclick=()=>$("photoUpload").click();
 for(const type of ["photoCapture","photoUpload"])$(type).onchange=e=>{const file=e.target.files?.[0];e.target.value="";loadPhoto(file)};
 $("photoAuto").onclick=()=>{const r=photoRecords[photoFace];if(r){r.quad=autoPhotoQuad(r.data,r.src.width,r.src.height);rescanPhoto()}};
 $("photoReset").onclick=()=>{const r=photoRecords[photoFace];if(r){r.quad=photoDefaultQuad(r.src.width,r.src.height);rescanPhoto()}};
