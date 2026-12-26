@@ -34,6 +34,7 @@
 #page-solver .video-progress-row{display:flex;align-items:center;gap:8px;font-size:12px;color:#83dff2;margin:10px 0 4px}#page-solver .video-progress-row .progress{flex:1;margin:0}#page-solver .video-times{line-height:1.5;font-size:11px;overflow-wrap:anywhere;margin:4px 0 7px}
 #page-solver .video-status{font-size:13px;color:#8fe1f0;line-height:1.65;margin:8px 0}#page-solver .video-status.error{color:#ffcb7b}#page-solver .video-close{width:100%;margin:4px 0;font-size:12px}
 #page-solver .video-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}#page-solver .video-thumb{color:#b4cadd;background:#07121e;border:1px solid #2d455e;border-radius:8px;padding:4px;cursor:pointer;min-width:0}#page-solver .video-thumb[aria-pressed=true]{border-color:#00d9ff;box-shadow:0 0 0 1px #00d9ff55}#page-solver .video-thumb canvas{width:100%;height:auto;aspect-ratio:144/100;border-radius:4px;cursor:pointer;object-fit:contain}#page-solver .video-thumb span{display:block;font-size:11px;text-align:center;margin-top:2px}#page-solver .video-thumb:disabled{opacity:.5}
+#page-solver .video-alternatives{border:1px solid #805f36;background:#281e17;border-radius:9px;padding:8px;margin:8px 0}#page-solver .video-alternatives .muted{color:#ffcd83;margin:0 0 6px}#page-solver .video-alternatives .toolbar .btn{flex:1;font-size:12px}
 </style></head><body><main><header><div class="logo" aria-hidden="true">✣</div><div><strong>CUBE WORLD</strong><small>2×2 · 3×3 · 4×4</small></div></header><h1>AI 魔方還原</h1>
 <section id="page-solver">
 <p class="solver-intro">影片、拍照辨識或手動填色，使用同一顆 3D 魔方完成還原。</p>
@@ -42,7 +43,7 @@
 <details class="photo-panel" id="ai-photoPanel" open>
 <summary><span class="photo-symbol" aria-hidden="true">◎</span><span><strong>影片／拍照辨識</strong><small>自動辨識六面，匯入 3D 魔方</small></span><span class="photo-chevron">⌄</span></summary>
 <div class="photo-body">
-<p class="muted">先固定前面 F 與上面 U 的方向，依照提示拍攝六張單面照片。只移動相機或整顆魔方，請勿轉動魔方的任何一層。</p>
+<p class="muted">影片可自由拍攝六面；若使用單面照片，先固定前面 F 與上面 U 的方向。拍攝期間請勿轉動魔方的任何一層。</p>
 <div class="photo-progress-line"><strong id="ai-photoProgress">0 / 6 面已匯入</strong><div class="progress"><i id="ai-photoFill"></i></div></div>
 <div class="photo-faces" aria-label="選擇要拍攝的面">
 <button class="btn photo-face" id="ai-photoFaceF" type="button">F 前面</button><button class="btn photo-face" id="ai-photoFaceR" type="button">R 右面</button><button class="btn photo-face" id="ai-photoFaceB" type="button">B 後面</button><button class="btn photo-face" id="ai-photoFaceL" type="button">L 左面</button><button class="btn photo-face" id="ai-photoFaceU" type="button">U 上面</button><button class="btn photo-face" id="ai-photoFaceD" type="button">D 下面</button>
@@ -51,18 +52,19 @@
 <details class="video-panel" id="ai-videoPanel" open>
 <summary><span class="video-mark">▶</span><span><strong>一支影片辨識六面</strong><small>從單段影片擷取魔方的所有面</small></span><span class="photo-chevron">⌄</span></summary>
 <div class="video-body">
-<p class="muted">依序錄製 F → R → B → L → U → D，每面置中正拍約 3 秒，切換時只轉動整顆魔方，不能轉動任何一層。建議 18–24 秒：F、R、B、L 都讓 U 面朝上；拍 U 面時 B 朝上，拍 D 面時 F 朝上。</p>
+<p class="muted">不需要固定順序。慢慢轉動整顆魔方，讓六個面都曾正對鏡頭、完整入鏡，每面清楚停留約 1–2 秒。不能轉動任何一層。建議光線均勻、單色背景。自動組合支援常見對色：白黃、紅橘、藍綠。</p>
 <div class="toolbar video-file-row"><label class="btn primary camera-file" id="ai-videoFileLabel">↑ 上傳一支影片<input type="file" id="ai-videoFile" accept="video/*,.mp4,.mov,.webm" aria-label="上傳一支魔方影片"></label><label class="btn camera-file" id="ai-videoRecordLabel">● 錄製影片<input type="file" id="ai-videoRecordFile" accept="video/*,.mp4,.mov,.webm" capture="environment" aria-label="使用手機錄製魔方影片"></label></div>
 <div id="ai-videoEditor" hidden>
 <p class="muted video-filename" id="ai-videoFileInfo"></p>
 <div class="video-preview"><video id="ai-scanVideo" controls playsinline webkit-playsinline preload="auto" muted aria-label="魔方影片預覽"></video></div>
 <div class="video-time-row"><span id="ai-videoTime">0 秒</span><input type="range" id="ai-videoSeek" min="0" max="0" step=".05" value="0" aria-label="調整影片時間"></div>
-<button type="button" class="btn primary video-auto" id="ai-videoAuto">自動擷取六面</button>
-<div class="video-manual"><div class="muted">目前選擇：<strong id="ai-videoTarget">F · 前面</strong>（使用上方六面按鈕切換）</div><div class="toolbar"><button type="button" class="btn" id="ai-videoJump">跳到此面建議時間</button><button type="button" class="btn" id="ai-videoCapture">擷取目前畫面</button></div></div>
+<button type="button" class="btn primary video-auto" id="ai-videoAuto">自動辨識六面與色塊</button>
+<div class="video-manual"><div class="muted">目前選擇：<strong id="ai-videoTarget">F · 前面</strong>（使用上方六面按鈕切換）</div><div class="toolbar"><button type="button" class="btn" id="ai-videoJump">跳到已擷取畫面</button><button type="button" class="btn" id="ai-videoCapture">擷取目前畫面</button></div></div>
 </div>
 <div class="video-progress-row"><strong id="ai-videoCount">0 / 6 面已從影片擷取</strong><div class="progress"><i id="ai-videoFill"></i></div></div>
 <div class="muted video-times" id="ai-videoTimestamps">F —　R —　B —　L —　U —　D —</div>
 <div class="video-thumbs" id="ai-videoThumbs" hidden aria-label="六面影片候選畫面"><button type="button" class="video-thumb" id="ai-videoThumbBtnF" aria-label="檢視 F 面候選畫面"><canvas id="ai-videoThumbF" width="144" height="100"></canvas><span id="ai-videoThumbLabelF">F</span></button><button type="button" class="video-thumb" id="ai-videoThumbBtnR" aria-label="檢視 R 面候選畫面"><canvas id="ai-videoThumbR" width="144" height="100"></canvas><span id="ai-videoThumbLabelR">R</span></button><button type="button" class="video-thumb" id="ai-videoThumbBtnB" aria-label="檢視 B 面候選畫面"><canvas id="ai-videoThumbB" width="144" height="100"></canvas><span id="ai-videoThumbLabelB">B</span></button><button type="button" class="video-thumb" id="ai-videoThumbBtnL" aria-label="檢視 L 面候選畫面"><canvas id="ai-videoThumbL" width="144" height="100"></canvas><span id="ai-videoThumbLabelL">L</span></button><button type="button" class="video-thumb" id="ai-videoThumbBtnU" aria-label="檢視 U 面候選畫面"><canvas id="ai-videoThumbU" width="144" height="100"></canvas><span id="ai-videoThumbLabelU">U</span></button><button type="button" class="video-thumb" id="ai-videoThumbBtnD" aria-label="檢視 D 面候選畫面"><canvas id="ai-videoThumbD" width="144" height="100"></canvas><span id="ai-videoThumbLabelD">D</span></button></div>
+<div id="ai-videoAlternatives" class="video-alternatives" hidden><p class="muted" id="ai-videoAltText"></p><div class="toolbar"><button type="button" class="btn" id="ai-videoPrevLayout">上一個排列</button><button type="button" class="btn" id="ai-videoNextLayout">下一個排列</button></div></div>
 <button type="button" class="btn primary video-auto" id="ai-videoApplyAll" hidden>確認並一次匯入六面 3D 魔方</button>
 <button type="button" class="btn video-close" id="ai-videoClose" hidden>移除影片／取消擷取</button>
 <p class="video-status" id="ai-videoStatus" role="status" aria-live="polite">先上傳一段影片，或直接使用手機錄製。</p>
@@ -737,7 +739,7 @@ const videoAvailable=()=>videoReady&&Number.isFinite(scanVideo.duration)&&scanVi
 const videoTime=t=>Number.isFinite(t)?Math.max(0,t).toFixed(2)+" 秒":"—";
 function videoStatus(message,error=false){$("videoStatus").textContent=message;$("videoStatus").className="video-status"+(error?" error":"")}
 function releaseVideo(keepRecords=true){
- videoTicket++;videoBusy=false;videoReady=false;videoInternalSeek=false;videoName="";
+ videoTicket++;videoBusy=false;videoReady=false;videoInternalSeek=false;videoName="";resetVideoLayouts();
  if(videoUrl){try{scanVideo.pause();scanVideo.removeAttribute?.("src");scanVideo.load?.()}catch{};URL.revokeObjectURL(videoUrl);videoUrl=null}
  if(!keepRecords)for(const f of PHOTO_ORDER)if(photoRecords[f]?.videoTime!=null){delete photoRecords[f];photoApplied.delete(f)}
 }
@@ -754,6 +756,9 @@ function syncVideoControls(blocked){
  $("videoAuto").disabled=busy||!ready;$("videoJump").disabled=busy||!ready;$("videoCapture").disabled=busy||!ready;
  $("videoClose").hidden=!videoUrl&&!videoBusy;$("videoClose").disabled=photoBlocked();
  $("videoApplyAll").disabled=busy||!videoAllReady();$("videoApplyAll").hidden=!videoAllReady();
+ $("videoAlternatives").hidden=!videoAmbiguous;
+ $("videoAltText").textContent="候選排列 "+(videoLayoutIndex+1)+" / "+videoLayouts.length+"。請依實際魔方確認相鄰方向，避免套用錯誤公式。";
+ $("videoPrevLayout").disabled=busy||videoLayoutIndex<=0;$("videoNextLayout").disabled=busy||videoLayoutIndex>=videoLayouts.length-1;
  $("videoFileInfo").textContent=ready?videoName+" · "+videoTime(scanVideo.duration):"";
  $("videoTarget").textContent=photoFace+" · "+FACE_NAMES[photoFace];
  $("videoCount").textContent=n+" / 6 面已從影片擷取";
@@ -797,7 +802,7 @@ async function loadVideo(file){
   if(ticket!==videoTicket)return;
   if(scanVideo.videoWidth<40||scanVideo.videoHeight<40)throw Error("影片解析度太小，請重新錄製。");
   videoReady=true;
-  videoStatus("影片已載入。若按指定順序拍攝，可按「自動擷取六面」；也可移動時間軸手動擷取。");
+  videoStatus("影片已載入。按「自動辨識六面與色塊」，無須固定順序；也可移動時間軸手動擷取。");
  }catch(e){if(ticket===videoTicket){releaseVideo();videoStatus(e.message||"無法讀取影片。",true)}}
  finally{if(ticket===videoTicket||!videoUrl){videoBusy=false;syncPhotoControls()}}
 }
@@ -844,55 +849,275 @@ function candidateValidity(stickers){
  if(penalty)return {valid:false,penalty};
  try{verify(facelets(stickers));return {valid:true,penalty:0}}catch(e){return {valid:false,penalty:1}}
 }
-function chooseVideoCandidates(options){
- // Try combinations of three or four frames per face. Prefer correct color
- // totals and a legal cubie arrangement, then use per-frame quality.
+// Unordered whole-clip scanning. Face signatures are invariant under 90 degree
+// rotation. Legal cubie constraints are used to assemble the six observed grids.
+let videoLayouts=[],videoLayoutIndex=0,videoAmbiguous=false,videoScanObserved=0;
+function rotateFaceCells(cells,n,turn){
+ let out=cells.slice();for(let k=0;k<turn;k++)out=Array.from({length:n*n},(_,i)=>out[(n-1-i%n)*n+Math.floor(i/n)]);return out;
+}
+function signatureVariants(cells,n){return [0,1,2,3].map(k=>rotateFaceCells(cells,n,k).map(c=>typeof c==="string"?c:c.color).join(""))}
+function faceSignature(cells,n){return signatureVariants(cells,n).sort()[0]}
+function rotateVideoRecord(record,turn){
+ if(!turn)return record;
+ const w=record.src.width,h=record.src.height,src=document.createElement("canvas");src.width=turn%2?h:w;src.height=turn%2?w:h;
+ const c=src.getContext("2d",{willReadFrequently:true});c.translate(src.width/2,src.height/2);c.rotate(turn*Math.PI/2);c.drawImage(record.src,-w/2,-h/2);
+ let quad=record.quad.map(([x,y])=>{let a=x-w/2,b=y-h/2;for(let i=0;i<turn;i++)[a,b]=[-b,a];return[a+src.width/2,b+src.height/2]});
+ quad=quad.slice(4-turn).concat(quad.slice(0,4-turn));
+ return {...record,src,data:c.getImageData(0,0,src.width,src.height),quad,result:rotateFaceCells(record.result,cubeN,turn),assemblyRotation:turn};
+}
+function unorderedVideoQuad(data,w,h){
+ // For a neutral, uniform backdrop, fit an oriented bounding rectangle to the
+ // foreground hull. It follows in-plane rotation instead of assuming fixed axes.
+ const base=autoPhotoQuad(data,w,h),pixel=(x,y)=>{const k=4*(photoClamp(Math.round(y),0,h-1)*w+photoClamp(Math.round(x),0,w-1));return[data.data[k],data.data[k+1],data.data[k+2]]};
+ const med=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)],distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+ const samples=[[.02,.02],[.98,.02],[.98,.98],[.02,.98]].map(([u,v])=>pixel(u*w,v*h)),bg=[0,1,2].map(i=>med(samples.map(p=>p[i])));
+ if(!samples.every(p=>distance(p,bg)<44))return base;
+ const xs=base.map(p=>p[0]),ys=base.map(p=>p[1]),left=Math.max(0,Math.min(...xs)-w*.025),right=Math.min(w-1,Math.max(...xs)+w*.025),top=Math.max(0,Math.min(...ys)-h*.025),bottom=Math.min(h-1,Math.max(...ys)+h*.025);
+ const step=Math.max(2,Math.floor(Math.min(w,h)/140)),pts=[];
+ for(let y=Math.ceil(top);y<=bottom;y+=step){let l=null,r=null;for(let x=Math.ceil(left);x<=right;x+=step)if(distance(pixel(x,y),bg)>58){if(l===null)l=x;r=x}if(l!==null){pts.push([l,y]);if(r!==l)pts.push([r,y])}}
+ if(pts.length<32)return base;
+ pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+ function half(list){const z=[];for(const p of list){while(z.length>1&&cross(z[z.length-2],z[z.length-1],p)<=0)z.pop();z.push(p)}return z}
+ const hull=half(pts).slice(0,-1).concat(half(pts.slice().reverse()).slice(0,-1));
  let best=null;
- const chosen={};
- function visit(i,quality){
-  if(i===PHOTO_ORDER.length){
-   const stickers=stickersFromRecords(chosen),v=candidateValidity(stickers);
-   const score=(v.valid?10000:0)-v.penalty*40+quality;
-   if(!best||score>best.score)best={score,records:{...chosen},valid:v.valid,penalty:v.penalty};
-   return;
-  }
-  const f=PHOTO_ORDER[i];
-  for(const r of options[f]){chosen[f]=r;visit(i+1,quality+videoCandidateScore(r)-(r.segmentOffset||0)*.04)}
+ for(let deg=-45;deg<=45;deg+=2.5){
+  const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);let mnX=Infinity,mnY=Infinity,mxX=-Infinity,mxY=-Infinity;
+  for(const [x,y] of hull){const u=c*x+s*y,v=-s*x+c*y;mnX=Math.min(mnX,u);mxX=Math.max(mxX,u);mnY=Math.min(mnY,v);mxY=Math.max(mxY,v)}
+  const ww=mxX-mnX,hh=mxY-mnY;if(ww<Math.min(w,h)*.25||hh<Math.min(w,h)*.25||ww/hh<.65||ww/hh>1.55)continue;
+  const area=ww*hh;if(!best||area<best.area){const pad=Math.max(3,step*1.2);const q=[[mnX-pad,mnY-pad],[mxX+pad,mnY-pad],[mxX+pad,mxY+pad],[mnX-pad,mxY+pad]].map(([u,v])=>[c*u-s*v,s*u+c*v]);best={area,q}}
  }
- visit(0,0);return best;
+ if(!best||!validPhotoQuad(best.q,w,h))return base;
+ return best.q;
+}
+// Detect individual sticker-shaped connected color components. This helps
+// isolate the cube against a nonuniform background or when fingers are visible.
+function stickerComponentQuad(data,w,h,n){
+ const step=Math.max(2,Math.ceil(Math.max(w,h)/155)),gw=Math.floor(w/step),gh=Math.floor(h/step),size=gw*gh,labels=new Uint8Array(size),seen=new Uint8Array(size),queue=new Int32Array(size),colors="WYROBG";
+ for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
+  const k=4*((y*step+Math.floor(step/2))*w+x*step+Math.floor(step/2)),rgb=[data.data[k],data.data[k+1],data.data[k+2]],{s,v}=rgbHsv(...rgb);
+  if(v<.31||(s<.20&&v<.68))continue;
+  const c=classifySticker(rgb);if(c.color==="W"&&v<.66)continue;
+  labels[y*gw+x]=colors.indexOf(c.color)+1;
+ }
+ const comps=[],mn=Math.min(gw,gh),lower=Math.max(2.5,mn/(n*9)),upper=mn/n*1.35;
+ for(let start=0;start<size;start++){
+  const color=labels[start];if(!color||seen[start])continue;
+  let head=0,tail=1,sx=0,sy=0,minX=gw,maxX=0,minY=gh,maxY=0;queue[0]=start;seen[start]=1;
+  while(head<tail){
+   const a=queue[head++],x=a%gw,y=Math.floor(a/gw);sx+=x;sy+=y;minX=Math.min(minX,x);maxX=Math.max(maxX,x);minY=Math.min(minY,y);maxY=Math.max(maxY,y);
+   for(const z of [x? a-1:-1,x<gw-1?a+1:-1,y?a-gw:-1,y<gh-1?a+gw:-1])if(z>=0&&!seen[z]&&labels[z]===color){seen[z]=1;queue[tail++]=z}
+  }
+  const bw=maxX-minX+1,bh=maxY-minY+1,len=Math.sqrt(tail);
+  if(len<lower||len>upper||bw/bh>1.85||bh/bw>1.85||tail/(bw*bh)<.33)continue;
+  comps.push({x:(sx/tail+.5)*step,y:(sy/tail+.5)*step,s:len*step,color,fill:tail/(bw*bh)});
+ }
+ // A square sticker lattice must contain at least this many detected components.
+ const required=Math.max(3,Math.ceil(n*n*.48));if(comps.length<required)return null;
+ const centerX=w/2,centerY=h/2;
+ comps.sort((a,b)=>(b.s*b.fill/(1+.003*Math.hypot(b.x-centerX,b.y-centerY)))-(a.s*a.fill/(1+.003*Math.hypot(a.x-centerX,a.y-centerY))));
+ comps.length=Math.min(comps.length,36);
+ const pairs=[];
+ for(let i=0;i<comps.length;i++)for(let j=i+1;j<comps.length;j++){
+  const a=comps[i],b=comps[j],dist=Math.hypot(b.x-a.x,b.y-a.y),avg=(a.s+b.s)/2;
+  if(Math.min(a.s,b.s)/Math.max(a.s,b.s)<.62||dist<avg*.90||dist>avg*1.65)continue;
+  pairs.push({a,b,dist,weight:Math.abs(dist/avg-1.13)+Math.abs(a.s-b.s)/avg*.4})
+ }
+ pairs.sort((a,b)=>a.weight-b.weight);pairs.length=Math.min(pairs.length,120);
+ let best=null;
+ for(const {a,b,dist} of pairs){
+  let ux=(b.x-a.x)/dist,uy=(b.y-a.y)/dist;if(ux<-.72||uy<-.72){ux=-ux;uy=-uy}
+  const vx=-uy,vy=ux,pitch=dist;
+  for(let row=0;row<n;row++)for(let col=0;col<n;col++){
+   const used=new Map();
+   for(const p of comps){
+    if(p.s<a.s*.58||p.s>a.s*1.72)continue;
+    const dx=p.x-a.x,dy=p.y-a.y,u=(dx*ux+dy*uy)/pitch+col,v=(dx*vx+dy*vy)/pitch+row,ci=Math.round(u),ri=Math.round(v),err=Math.hypot(u-ci,v-ri);
+    if(ci<0||ci>=n||ri<0||ri>=n||err>.30)continue;
+    const i=ri*n+ci;if(!used.has(i)||used.get(i)>err)used.set(i,err);
+   }
+   const count=used.size;if(count<required)continue;
+   const origin=[a.x-(col+.5)*pitch*ux-(row+.5)*pitch*vx,a.y-(col+.5)*pitch*uy-(row+.5)*pitch*vy],d=n*pitch,q=[[0,0],[d,0],[d,d],[0,d]].map(([u,v])=>[origin[0]+u*ux+v*vx,origin[1]+u*uy+v*vy]);
+   if(!validPhotoQuad(q,w,h))continue;
+   const err=[...used.values()].reduce((x,y)=>x+y,0),cx=origin[0]+d*(ux+vx)/2,cy=origin[1]+d*(uy+vy)/2;
+   const score=count-err*.5-Math.hypot(cx-centerX,cy-centerY)/Math.min(w,h)*.3;
+   if(!best||score>best.score)best={quad:q,support:count/(n*n),score}
+  }
+ }
+ return best
+}
+function scanUnorderedFrame(video,n,time){
+ const w=video.videoWidth,h=video.videoHeight,scale=Math.min(1,520/Math.max(w,h)),src=document.createElement("canvas");src.width=Math.round(w*scale);src.height=Math.round(h*scale);
+ src.getContext("2d",{willReadFrequently:true}).drawImage(video,0,0,src.width,src.height);
+ const data=src.getContext("2d",{willReadFrequently:true}).getImageData(0,0,src.width,src.height),quad=unorderedVideoQuad(data,src.width,src.height);
+ let r={src,data,quad,result:scanPhotoPixels(data,quad,n),videoTime:time};
+ // Compare the oriented fit, axis-aligned detector, and detected sticker lattice.
+ const otherQuad=autoPhotoQuad(data,src.width,src.height),difference=quad.reduce((v,p,i)=>v+Math.hypot(p[0]-otherQuad[i][0],p[1]-otherQuad[i][1]),0);
+ if(difference>13){const other={...r,quad:otherQuad,result:scanPhotoPixels(data,otherQuad,n)};if(videoCandidateScore(other)>videoCandidateScore(r)+.08)r=other}
+ const lattice=stickerComponentQuad(data,src.width,src.height,n);
+ if(lattice){
+  const candidate={...r,quad:lattice.quad,result:scanPhotoPixels(data,lattice.quad,n),componentSupport:lattice.support};
+  const score=videoCandidateScore(candidate),old=videoCandidateScore(r);
+  // If essentially a full lattice is observed, prefer its crop even if a
+  // homogeneous background happens to have a deceptively high color score.
+  if(score>old+.055 || lattice.support>=.8&&score>=old-.035)r=candidate;
+ }
+ return r
+}
+function collectFaceGroup(groups,record,n){
+ const sig=faceSignature(record.result,n),score=videoCandidateScore(record);
+ // Reject backgrounds/transition frames with predominantly unreliable samples.
+ if(score<.34)return;
+ let g=groups.get(sig);
+ if(!g){g={signature:sig,best:record,score,count:0,first:record.videoTime,last:record.videoTime,episodes:1};groups.set(sig,g)}
+ else if(record.videoTime-g.last>1.1)g.episodes++;
+ g.count++;g.last=record.videoTime;
+ if(score>g.score+.005){g.best=record;g.score=score}
+ // Keep memory bounded on long, noisy recordings, preserving stable observations.
+ if(groups.size>36){const a=[...groups.values()].sort((x,y)=>(x.count+2*x.score)-(y.count+2*y.score));groups.delete(a[0].signature)}
+}
+function observedFaceSets(groups,n){
+ const colors=Object.keys(PALETTE),target=n*n;
+ const list=[...groups.values()].map(g=>{
+  const counts=colors.map(c=>g.best.result.filter(x=>x.color===c).length);
+  return {...g,counts,weight:g.score*2+Math.log1p(g.count)*.85,center:n===3?g.best.result[4].color:null}
+ }).sort((a,b)=>b.weight-a.weight).slice(0,26);
+ const sets=[],sums=colors.map(()=>0),chosen=[],seen=new Set();
+ function put(weight){
+  const id=chosen.map(g=>g.signature).sort().join("|");if(seen.has(id))return;seen.add(id);
+  const duplicate=chosen.length-new Set(chosen.map(g=>g.signature)).size;
+  sets.push({groups:chosen.slice(),weight:weight-duplicate*1.6,duplicate});
+  sets.sort((a,b)=>b.weight-a.weight);if(sets.length>36)sets.pop();
+ }
+ function search(i,weight,centers,allowDup=false){
+  if(chosen.length===6){if(sums.every(x=>x===target))put(weight);return}
+  if(i>=list.length)return;
+  if(!allowDup&&list.length-i<6-chosen.length)return;
+  for(let j=i;j<list.length;j++){
+   const g=list[j];if(n===3&&centers.has(g.center))continue;
+   if(sums.some((v,k)=>v+g.counts[k]>target))continue;
+   const already=chosen.filter(x=>x.signature===g.signature).length;
+   if(already&&(n===3||!allowDup||already>=2||g.episodes<2))continue;
+   chosen.push(g);for(let k=0;k<sums.length;k++)sums[k]+=g.counts[k];if(n===3)centers.add(g.center);
+   search(allowDup&&n!==3&&g.episodes>1?j:j+1,weight+g.weight,centers,allowDup);
+   chosen.pop();for(let k=0;k<sums.length;k++)sums[k]-=g.counts[k];if(n===3)centers.delete(g.center);
+  }
+ }
+ search(0,0,new Set());
+ // Two physical faces can have identical color patterns. Only consider reuse
+ // when the pattern was observed in separated episodes, and flag ambiguity.
+ if(!sets.length&&n!==3)search(0,0,new Set(),true);
+ return sets;
+}
+function makeAssemblyConstraints(n,scheme=DEFAULT){
+ const size=n*n,cornerSlots=n===2?TWO_CORNERS:n===4?FOUR_CORNERS:CORNERS,opposites={W:"Y",Y:"W",R:"O",O:"R",G:"B",B:"G"};
+ const cornerMap=new Map();for(let i=0;i<CC.length;i++){const a=Array.from(CC[i],c=>scheme[c]);for(let k=0;k<3;k++)cornerMap.set(a.slice(k).concat(a.slice(0,k)).join(""),i)}
+ const edges=[],edgeMap=new Map();
+ if(n===3){for(let i=0;i<EDGES.length;i++){edges.push({slots:EDGES[i],wing:false});edgeMap.set(Array.from(EC[i],x=>scheme[x]).sort().join(""),i)}}
+ if(n===4){
+  const at=new Map();for(let i=0;i<SLOTS.length;i++){const p=SLOTS[i].p,k=p.join(",");if(!at.has(k))at.set(k,[]);at.get(k).push(i)}
+  for(const indices of at.values()){if(indices.length!==2)continue;const pos=SLOTS[indices[0]].p,small=pos.map(v=>Math.abs(v)===1?v:0);
+   const a=SLOTS[indices[0]].n,b=SLOTS[indices[1]].n;const det=a[0]*(b[1]*small[2]-b[2]*small[1])+a[1]*(b[2]*small[0]-b[0]*small[2])+a[2]*(b[0]*small[1]-b[1]*small[0]);
+   const pair={slots:indices,wing:true,det};edges.push(pair);
+   const x=scheme[SLOTS[indices[0]].f],y=scheme[SLOTS[indices[1]].f],k=x<y?x+y+":"+det:y+x+":"+(-det);edgeMap.set(k,edges.length-1)
+  }
+ }
+ return {size,cornerSlots,cornerMap,edges,edgeMap,opposites}
+}
+function assembleObservedSet(set,n,limit=80,scheme=DEFAULT){
+ const groups=set.groups,con=makeAssemblyConstraints(n,scheme),size=con.size,placed=Array(6).fill(null),used=new Set(),layouts=[],seen=new Set();
+ const variants=groups.map(g=>Array.from({length:4},(_,turn)=>({turn,colors:rotateFaceCells(g.best.result,n,turn).map(x=>x.color)})).filter((v,i,arr)=>arr.findIndex(w=>w.colors.join("")===v.colors.join(""))===i));
+ const faces=n===3?["U","F","R","D","L","B"]:["F","U","R","D","L","B"];
+ // Three-by-three center colors set a fixed standard orientation. On even
+ // cubes fix the first face and its direction, removing global cube rotations.
+ const faceChoice=n===3?Object.fromEntries(ORDER.split("").map(f=>[f,groups.findIndex(g=>g.center===scheme[f])])):null;
+ const colorAt=i=>placed[Math.floor(i/size)]?.colors[i%size];
+ function partialOK(){
+  let cm=0,em=0;
+  for(const ids of con.cornerSlots){
+   const a=colorAt(ids[0]),b=colorAt(ids[1]),c=colorAt(ids[2]);
+   if(a&&b&&(a===b||con.opposites[a]===b)||a&&c&&(a===c||con.opposites[a]===c)||b&&c&&(b===c||con.opposites[b]===c))return false;
+   if(a&&b&&c){const id=con.cornerMap.get(a+b+c);if(id===undefined||cm&(1<<id))return false;cm|=1<<id}
+  }
+  for(const e of con.edges){
+   const a=colorAt(e.slots[0]),b=colorAt(e.slots[1]);if(!a||!b)continue;
+   if(a===b||con.opposites[a]===b)return false;
+   const k=e.wing?(a<b?a+b+":"+e.det:b+a+":"+(-e.det)):(a<b?a+b:b+a),id=con.edgeMap.get(k);
+   if(id===undefined||em&(1<<id))return false;em|=1<<id;
+  }
+  return true
+ }
+ let exhausted=true,nodes=0;
+ function visit(i){
+  if(layouts.length>=limit){exhausted=false;return}
+  nodes++;
+  if(i===6){
+   const stickers=placed.flatMap(x=>x.colors),key=stickers.join("");
+   if(seen.has(key)||!candidateValidity(stickers).valid)return;
+   seen.add(key);layouts.push({stickers,mapping:placed.map(x=>({group:x.group,turn:x.turn})),groups,duplicate:set.duplicate});return;
+  }
+  const f=faces[i],fi=ORDER.indexOf(f);
+  const choices=n===3?[faceChoice[f]]:i===0?[0]:groups.map((g,j)=>j);
+  for(const j of choices){
+   if(j<0||used.has(j))continue;
+   for(const v of variants[j]){
+    if(n!==3&&i===0&&v.turn!==0)continue;
+    placed[fi]={...v,group:j};used.add(j);
+    if(partialOK())visit(i+1);
+    used.delete(j);placed[fi]=null;
+    if(layouts.length>=limit){exhausted=false;return}
+   }
+  }
+ }
+ visit(0);return {layouts,exhausted,nodes}
+}
+function selectVideoLayout(index){
+ if(!videoLayouts.length||index<0||index>=videoLayouts.length)return;
+ videoLayoutIndex=index;const l=videoLayouts[index];photoRecords={};
+ for(let i=0;i<6;i++){const f=ORDER[i],m=l.mapping[i];photoRecords[f]=rotateVideoRecord(l.groups[m.group].best,m.turn)}
+ photoApplied.clear();photoFace="F";photoDrag=null;cameraMode="review";
+ syncPhotoControls();drawPhoto();photoResultMessage();
+ videoStatus(videoAmbiguous?"找到多種符合色塊結構的排列。請使用上一個／下一個候選，逐面比對實際魔方後再匯入。":"已自動辨識六面與各面方向，通過顏色總數及魔方結構檢查。請核對後一次匯入。",videoAmbiguous);
+}
+function resetVideoLayouts(){
+ videoLayouts=[];videoLayoutIndex=0;videoAmbiguous=false;videoScanObserved=0;
 }
 async function autoExtractVideo(){
  if(!videoAvailable()||photoBlocked()||photoLoading||videoBusy)return;
  const ticket=++videoTicket,n=cubeN,duration=scanVideo.duration;
- videoBusy=true;videoInternalSeek=true;releaseCamera();cameraStatus("");syncPhotoControls();
+ videoBusy=true;videoInternalSeek=true;releaseCamera();cameraStatus("");resetVideoLayouts();syncPhotoControls();
  try{
   await primeVideoDecoder(ticket);if(ticket!==videoTicket)return;
-  const options={},segment=duration/6,fractions=[.28,.5,.72];
-  for(let i=0;i<6;i++){
-   const f=PHOTO_ORDER[i];options[f]=[];
-   for(let j=0;j<fractions.length;j++){
-    if(ticket!==videoTicket||cubeN!==n||photoBlocked())return;
-    videoStatus("正在擷取 "+f+" "+FACE_NAMES[f]+" · "+(i*fractions.length+j+1)+" / "+6*fractions.length+" 個候選畫面…");
-    const t=await seekVideo((i+fractions[j])*segment,ticket);
-    if(ticket!==videoTicket||cubeN!==n||photoBlocked())return;
-    const r=videoFrameRecord(scanVideo,n,t);r.segmentOffset=Math.abs(fractions[j]-.5);options[f].push(r);
-   }
+  const groups=new Map(),samples=Math.min(78,Math.max(36,Math.ceil(duration*3)));
+  for(let i=0;i<samples;i++){
+   if(ticket!==videoTicket||cubeN!==n||photoBlocked())return;
+   videoStatus("掃描影片 "+(i+1)+" / "+samples+" 個畫面 · 已找到 "+groups.size+" 種色塊排列…");
+   const t=await seekVideo((i+.5)*duration/samples,ticket);
+   if(ticket!==videoTicket||cubeN!==n||photoBlocked())return;
+   const r=scanUnorderedFrame(scanVideo,n,t);collectFaceGroup(groups,r,n);
+   videoScanObserved=groups.size;
   }
-  const selected=chooseVideoCandidates(options);
-  if(ticket!==videoTicket||cubeN!==n||photoBlocked())return;
-  if(!selected)throw Error("沒有可用候選畫面，請手動擷取。");
-  for(const f of PHOTO_ORDER)photoRecords[f]=selected.records[f];
-  photoApplied.clear();photoFace="F";photoDrag=null;cameraMode="review";
-  videoStatus(selected.valid?"已擷取六面候選畫面，顏色數量與基本魔方結構檢查通過。逐面核對後，可一次匯入 3D 魔方。":"已擷取六面，但顏色或魔方結構檢查未通過。請選擇錯誤的面，調整影片時間或照片框線後重新擷取。",!selected.valid);
-  drawPhoto();photoResultMessage();
-  // Leave the player on the selected first face for convenient review.
+  videoStatus("正在比對六面相鄰色塊、方向、角塊與棱塊…");await new Promise(resolve=>setTimeout(resolve,0));
+  const sets=observedFaceSets(groups,n);
+  let found=null;
+  for(let i=0;i<sets.length;i++){
+   if(ticket!==videoTicket||cubeN!==n||photoBlocked())return;
+   let result=assembleObservedSet(sets[i],n);
+   if(!result.layouts.length)result=assembleObservedSet(sets[i],n,80,{...DEFAULT,R:DEFAULT.L,L:DEFAULT.R});
+   if(result.layouts.length){found=result;break}
+   if(i%3===2)await new Promise(resolve=>setTimeout(resolve,0));
+  }
+  if(!found){
+   videoStatus("找到 "+groups.size+" 種清楚的色塊排列，但無法組合成合法六面。請確認六面都曾正面出現、光線充足、使用常見對色（白黃、紅橘、藍綠），或用影片時間軸手動擷取。",true);return;
+  }
+  videoLayouts=found.layouts;videoAmbiguous=found.layouts.length>1||!found.exhausted||found.layouts[0].duplicate>0;
+  selectVideoLayout(0);
   await seekVideo(photoRecords.F.videoTime,ticket);
- }catch(e){if(ticket===videoTicket)videoStatus(e.message||"自動擷取失敗，請手動選擇畫面。",true)}
+ }catch(e){if(ticket===videoTicket)videoStatus(e.message||"自動辨識失敗，請手動選擇畫面。",true)}
  finally{if(ticket===videoTicket){videoBusy=false;videoInternalSeek=false;syncPhotoControls()}}
 }
 async function jumpToVideoFace(target=null){
  if(!videoAvailable()||videoBusy||photoBlocked())return;
- const ticket=videoTicket,idx=PHOTO_ORDER.indexOf(photoFace),t=target==null?(photoRecords[photoFace]?.videoTime??((idx+.5)/6*scanVideo.duration)):target;
+ const ticket=videoTicket,t=target==null?(photoRecords[photoFace]?.videoTime??scanVideo.currentTime):target;
  videoBusy=true;videoInternalSeek=true;syncPhotoControls();
  try{await primeVideoDecoder(ticket);await seekVideo(t,ticket);if(ticket===videoTicket)videoStatus("目前 "+videoTime(scanVideo.currentTime)+"，確認畫面是 "+photoFace+" "+FACE_NAMES[photoFace]+" 後按「擷取目前畫面」。")}
  catch(e){if(ticket===videoTicket)videoStatus(e.message,true)}
@@ -902,8 +1127,8 @@ function captureVideoFace(){
  if(!videoAvailable()||videoBusy||photoBlocked()||photoLoading)return;
  try{
   scanVideo.pause();if(scanVideo.seeking)throw Error("時間軸仍在定位，請稍候再擷取。");
-  releaseCamera();cameraStatus("");const f=photoFace,r=videoFrameRecord(scanVideo,cubeN,scanVideo.currentTime);
-  photoRecords[f]=r;photoApplied.delete(f);cameraMode="review";
+  releaseCamera();cameraStatus("");const f=photoFace,r=scanUnorderedFrame(scanVideo,cubeN,scanVideo.currentTime);
+  resetVideoLayouts();photoRecords[f]=r;photoApplied.delete(f);cameraMode="review";
   syncPhotoControls();drawPhoto();photoResultMessage();videoStatus("已擷取 "+f+" 面（"+videoTime(r.videoTime)+"）。請核對照片；可繼續選擇其他面。");
  }catch(e){videoStatus(e.message||"無法擷取影片畫面。",true)}
 }
@@ -918,6 +1143,7 @@ function applyVideoAll(){
 }
 for(const f of PHOTO_ORDER)$("videoThumbBtn"+f).onclick=()=>{selectPhotoFace(f);$("photoEditor").scrollIntoView?.({behavior:"smooth",block:"nearest"})};
 for(const id of ["videoFile","videoRecordFile"])$(id).onchange=e=>{const file=e.target.files?.[0];e.target.value="";loadVideo(file)};
+$("videoPrevLayout").onclick=()=>selectVideoLayout(videoLayoutIndex-1);$("videoNextLayout").onclick=()=>selectVideoLayout(videoLayoutIndex+1);
 $("videoAuto").onclick=autoExtractVideo;$("videoJump").onclick=()=>jumpToVideoFace();$("videoCapture").onclick=captureVideoFace;$("videoClose").onclick=closeVideo;$("videoApplyAll").onclick=applyVideoAll;
 $("videoSeek").onchange=e=>jumpToVideoFace(Number(e.target.value));
 for(const name of ["timeupdate","seeked","durationchange"])scanVideo.addEventListener(name,()=>{if(!videoInternalSeek){$("videoTime").textContent=videoTime(scanVideo.currentTime);if(videoAvailable())$("videoSeek").value=String(Math.min(scanVideo.currentTime,scanVideo.duration-.02))}});
