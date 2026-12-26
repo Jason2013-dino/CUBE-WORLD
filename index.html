@@ -61,7 +61,7 @@
 <div class="video-time-row"><span id="ai-videoTime">0 秒</span><input type="range" id="ai-videoSeek" min="0" max="0" step=".05" value="0" aria-label="調整影片時間"></div>
 <div class="video-range-row"><label for="ai-videoSensitivity">色塊搜尋範圍</label><select id="ai-videoSensitivity"><option value="normal">標準 · 較快</option><option value="wide" selected>寬廣 · 自動追蹤位置與大小</option><option value="max">遠近皆可 · 高精度搜尋</option></select></div>
 <p class="muted video-range-hint">預設寬廣搜尋，不必對準中心框；魔方可以靠近、遠離或移至畫面邊緣。高精度適合較小或略傾斜的色塊，但掃描較慢。</p>
-<button type="button" class="btn primary video-auto" id="ai-videoAuto">OpenCV 自動辨識六面</button>
+<button type="button" class="btn primary video-auto" id="ai-videoAuto">OpenCV 一鍵辨識並解算</button>
 <div class="video-manual"><div class="muted">目前選擇：<strong id="ai-videoTarget">F · 前面</strong>（使用上方六面按鈕切換）</div><div class="toolbar"><button type="button" class="btn" id="ai-videoJump">跳到已擷取畫面</button><button type="button" class="btn" id="ai-videoCapture">擷取目前畫面</button></div></div>
 </div>
 <div class="video-progress-row"><strong id="ai-videoCount">0 / 6 面已從影片擷取</strong><div class="progress"><i id="ai-videoFill"></i></div></div>
@@ -69,7 +69,7 @@
 <div class="video-thumbs" id="ai-videoThumbs" hidden aria-label="六面影片候選畫面"><button type="button" class="video-thumb" id="ai-videoThumbBtnF" aria-label="檢視 F 面候選畫面"><canvas id="ai-videoThumbF" width="144" height="100"></canvas><span id="ai-videoThumbLabelF">F</span></button><button type="button" class="video-thumb" id="ai-videoThumbBtnR" aria-label="檢視 R 面候選畫面"><canvas id="ai-videoThumbR" width="144" height="100"></canvas><span id="ai-videoThumbLabelR">R</span></button><button type="button" class="video-thumb" id="ai-videoThumbBtnB" aria-label="檢視 B 面候選畫面"><canvas id="ai-videoThumbB" width="144" height="100"></canvas><span id="ai-videoThumbLabelB">B</span></button><button type="button" class="video-thumb" id="ai-videoThumbBtnL" aria-label="檢視 L 面候選畫面"><canvas id="ai-videoThumbL" width="144" height="100"></canvas><span id="ai-videoThumbLabelL">L</span></button><button type="button" class="video-thumb" id="ai-videoThumbBtnU" aria-label="檢視 U 面候選畫面"><canvas id="ai-videoThumbU" width="144" height="100"></canvas><span id="ai-videoThumbLabelU">U</span></button><button type="button" class="video-thumb" id="ai-videoThumbBtnD" aria-label="檢視 D 面候選畫面"><canvas id="ai-videoThumbD" width="144" height="100"></canvas><span id="ai-videoThumbLabelD">D</span></button></div>
 <div class="video-review" id="ai-videoReview" hidden><strong>候選影格 · 手動補面</strong><p class="muted">若自動組合失敗，先點上方 F／R／B／L／U／D 選擇目標面，再點下方候選畫面；可拖曳角點、轉向或修正單格顏色。</p><div class="video-review-list" id="ai-videoReviewList"></div></div>
 <div id="ai-videoAlternatives" class="video-alternatives" hidden><p class="muted" id="ai-videoAltText"></p><div class="toolbar"><button type="button" class="btn" id="ai-videoPrevLayout">上一個排列</button><button type="button" class="btn" id="ai-videoNextLayout">下一個排列</button></div></div>
-<button type="button" class="btn primary video-auto" id="ai-videoApplyAll" hidden>確認並一次匯入六面 3D 魔方</button>
+<button type="button" class="btn primary video-auto" id="ai-videoApplyAll" hidden>匯入六面並直接解算</button>
 <button type="button" class="btn video-close" id="ai-videoClose" hidden>移除影片／取消擷取</button>
 <p class="video-status" id="ai-videoStatus" role="status" aria-live="polite">先上傳一段影片，或直接使用手機錄製。</p>
 </div>
@@ -111,7 +111,7 @@
 <div class="palette" id="ai-palette" aria-label="選擇顏色"></div><div class="counts" id="ai-counts"></div>
 <div class="toolbar"><button class="btn" id="ai-sample">載入亂序測試</button><button class="btn" id="ai-solved">完成狀態</button><button class="btn" id="ai-clear">清空重填</button></div>
 <button class="btn primary solve" id="ai-solve">檢查並開始解算</button>
-<p class="test-note muted">可先使用「載入亂序測試」檢驗動畫。三階自訂填色需要網路；二階及四階可離線解算。</p>
+<p class="test-note muted">可先使用「載入亂序測試」檢驗動畫。二、三、四階解算器皆已內建，不需外部解算服務。</p>
 </section>
 <section class="card"><h2>還原步驟</h2><div class="notice" id="ai-status" role="status" aria-live="polite">請填入六面顏色，或載入亂序測試。</div>
 <div id="ai-current" class="current">—</div><div id="ai-step" class="muted">步驟 0 / 0</div><div class="progress"><i id="ai-progress"></i></div>
@@ -258,10 +258,14 @@ function setState(stickers,knownSolution=null){invalidate();pieces=makeCube(stic
 const SAMPLE="R U F2 R2 U' L D B2 R' F U2 R2".split(" ");
 function loadSample(){const seq=cubeN===4?"R U 2R F2".split(" "):cubeN===2?"R U F2 R2 U' F R' U2 F' R2".split(" "):SAMPLE;let p=makeCube(fromDefault());seq.forEach(m=>apply(p,m));let s=getStickers(p);setState(s,cubeN===3?{input:s.join(""),moves:invert(seq)}:null);status("已載入合法亂序。先開始解算，完成後按「播放」測試完整動畫。")}
 function validateSolution(moves,input,external){const model=makeCube(getStickers(pieces));let out=[input];for(const m of moves){apply(model,m);out.push(facelets(getStickers(model)))}if(out.at(-1)!==solvedFacelets())throw Error("解算公式未能還原輸入狀態。");if(external&&JSON.stringify(out)!==JSON.stringify(external))throw Error("3D 幾何與解算器步驟不同，已停止。");return out}
-function acceptMoves(moves,input,external){expected=validateSolution(moves,input,external);solution=moves;initial=getStickers(pieces);index=0;solving=false;playing=false;paused=false;gapUntil=0;render();if(!moves.length){status("魔方已經完成。","good");return}status((known&&getStickers(pieces).join("")===known.input?"測試範例：已驗證逆向還原公式，":"解算成功，")+"共 "+moves.length+" 個公式步驟；請按「播放」開始還原。","good")}
+function acceptMoves(moves,input,external){expected=validateSolution(moves,input,external);solution=moves;initial=getStickers(pieces);index=0;solving=false;playing=false;paused=false;gapUntil=0;render();if(videoCapturedCount()===6&&photoApplied.size===6){
+ const l=videoLayouts[videoLayoutIndex],note=(l?.repairCount?" · 校正 "+l.repairCount+" 格":"")+(videoAmbiguous?" · 採用候選排列":"");
+ videoStatus("還原公式已完成"+note+(moves.length?" · 請按播放":" · 魔方已完成"));
+ }
+ if(!moves.length){status("魔方已經完成。","good");return}status((known&&getStickers(pieces).join("")===known.input?"測試範例：已驗證逆向還原公式，":"解算成功，")+"共 "+moves.length+" 個公式步驟；請按「播放」開始還原。","good")}
 const workerSource=`
 self.onmessage=e=>{try{
- importScripts("https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/cube.js","https://cdn.jsdelivr.net/npm/cubejs@1.3.2/lib/solve.js");
+ 
  if(!self.Cube)throw Error("無法載入 cube.js");
  const c=Cube.fromString(e.data);
  if(c.asString()!==e.data)throw Error("解算器無法解析此魔方");
@@ -505,9 +509,9 @@ function startFourSolve(input){
 function solve(){if(solving||job||playing||videoBusy)return;if(cameraStream||cameraOpening)closeCamera("已關閉相機，開始檢查魔方。");yaw=-.62;pitch=.48;zoom=1;draw();try{const input=facelets(getStickers(pieces));verify(input);const savedKnown=known;invalidate();initial=getStickers(pieces);solving=true;render();if(input===solvedFacelets()){acceptMoves([],input);return}
 if(cubeN===2){startTwoSolve(input);return}if(cubeN===4){startFourSolve(input);return}
 if(savedKnown&&getStickers(pieces).join("")===savedKnown.input){acceptMoves(savedKnown.moves,input);return}
-status("正在載入 Kociemba 解算器並計算還原公式，首次使用可能需要數秒。");const token=epoch,url=URL.createObjectURL(new Blob([workerSource],{type:"text/javascript"}));worker=new Worker(url);URL.revokeObjectURL(url);
+status("正在計算三階還原公式，首次建表需要數秒。");const token=epoch,url=URL.createObjectURL(new Blob([document.getElementById("cubejs-engine").textContent,"\n",workerSource],{type:"text/javascript"}));worker=new Worker(url);URL.revokeObjectURL(url);
 const fail=message=>{if(token!==epoch)return;clearWorker();solving=false;render();status(message,"error")};
-worker.onerror=()=>fail("解算函式庫載入失敗，請確認網路或使用亂序測試。");worker.onmessage=e=>{if(token!==epoch)return;clearWorker();if(e.data.error){fail(e.data.error);return}try{acceptMoves(e.data.moves,input,e.data.states)}catch(err){fail(err.message)}};watchdog=setTimeout(()=>fail("解算超時，請確認網路並重試。"),90000);worker.postMessage(input)
+worker.onerror=()=>fail("三階解算器正在等待重新執行，請按開始解算。");worker.onmessage=e=>{if(token!==epoch)return;clearWorker();if(e.data.error){fail(e.data.error);return}try{acceptMoves(e.data.moves,input,e.data.states)}catch(err){fail(err.message)}};watchdog=setTimeout(()=>fail("三階解算需要更多時間，請重新開始。"),90000);worker.postMessage(input)
 }catch(err){solving=false;render();status(err.message,"error")}}
 function begin(dir){if(job||solving)return;gapUntil=0;const target=index+dir;if(target<0||target>solution.length)return;const original=solution[dir>0?index:index-1],move=dir>0?original:inverse(original),t=parse(move);job={...t,total:t.turns,part:0,fraction:0,elapsed:0,target,move};paused=false;last=0;render();raf=requestAnimationFrame(tick)}
 function tick(ts){if(!job||paused)return;if(gapUntil){if(ts<gapUntil){raf=requestAnimationFrame(tick);return}gapUntil=0;last=0;render()}if(!last)last=ts;const dt=Math.min(50,Math.max(0,ts-last));last=ts;job.elapsed+=dt*speed;job.fraction=Math.min(1,job.elapsed/800);draw();
@@ -763,7 +767,7 @@ function syncVideoControls(blocked){
  $("videoClose").hidden=!videoUrl&&!videoBusy;$("videoClose").disabled=photoBlocked();
  $("videoApplyAll").disabled=busy||!videoAllReady();$("videoApplyAll").hidden=!videoAllReady();
  $("videoAlternatives").hidden=!videoAmbiguous;
- $("videoAltText").textContent="候選排列 "+(videoLayoutIndex+1)+" / "+videoLayouts.length+"。請依實際魔方確認相鄰方向，避免套用錯誤公式。";
+ $("videoAltText").textContent="候選排列 "+(videoLayoutIndex+1)+" / "+videoLayouts.length+" · 切換候選會重新解算。";
  $("videoPrevLayout").disabled=busy||videoLayoutIndex<=0;$("videoNextLayout").disabled=busy||videoLayoutIndex>=videoLayouts.length-1;
  $("videoFileInfo").textContent=ready?videoName+" · "+videoTime(scanVideo.duration):"";
  $("videoTarget").textContent=photoFace+" · "+FACE_NAMES[photoFace];
@@ -808,9 +812,10 @@ async function loadVideo(file){
   if(ticket!==videoTicket)return;
   if(scanVideo.videoWidth<40||scanVideo.videoHeight<40)throw Error("影片解析度太小，請重新錄製。");
   videoReady=true;
-  videoStatus("影片已載入。按「自動辨識六面與色塊」，無須固定順序；也可移動時間軸手動擷取。");
+  videoStatus("影片已載入，正在準備自動還原。");
  }catch(e){if(ticket===videoTicket){releaseVideo();videoStatus(e.message||"無法讀取影片。",true)}}
  finally{if(ticket===videoTicket||!videoUrl){videoBusy=false;syncPhotoControls()}}
+ if(ticket===videoTicket&&videoAvailable())await autoExtractVideo();
 }
 async function primeVideoDecoder(ticket){
  if(scanVideo.readyState>=2||typeof scanVideo.play!=="function")return;
@@ -853,7 +858,12 @@ function candidateValidity(stickers){
  const counts=Object.fromEntries(Object.keys(PALETTE).map(c=>[c,0]));for(const x of stickers)counts[x]=(counts[x]||0)+1;
  const penalty=Object.keys(PALETTE).reduce((s,c)=>s+Math.abs(counts[c]-cubeN*cubeN),0);
  if(penalty)return {valid:false,penalty};
- try{verify(facelets(stickers));return {valid:true,penalty:0}}catch(e){return {valid:false,penalty:1}}
+ try{const input=facelets(stickers);verify(input);
+ if(cubeN===4){
+  const con=makeAssemblyConstraints(4,Object.fromEntries(ORDER.split("").map(f=>[f,f]))),ids=new Set();
+  for(const e of con.edges){const a=input[e.slots[0]],b=input[e.slots[1]],k=a<b?a+b+":"+e.det:b+a+":"+(-e.det),id=con.edgeMap.get(k);if(id===undefined||ids.has(id))return {valid:false,penalty:1};ids.add(id)}
+ }
+ return {valid:true,penalty:0}}catch(e){return {valid:false,penalty:1}}
 }
 // Unordered whole-clip scanning. Face signatures are invariant under 90 degree
 // rotation. Legal cubie constraints are used to assemble the six observed grids.
@@ -1208,8 +1218,8 @@ function scanOpenCVFrame(video,n,time,level){
   return {src,data,quad:photoDefaultQuad(src.width,src.height),result:scanPhotoPixels(data,photoDefaultQuad(src.width,src.height),n),videoTime:time,engine:"opencv",detected:false,cvScore:0};
  }finally{rgba.delete()}
 }
-function scanUnorderedFrame(video,n,time){
- const mode=$("videoSensitivity")?.value,level=mode==="normal"||mode==="max"?mode:"wide";
+function scanUnorderedFrame(video,n,time,forceLevel=null){
+ const mode=forceLevel||$("videoSensitivity")?.value,level=mode==="normal"||mode==="max"?mode:"wide";
  if(cvReady(cvRuntime)){
   try{return scanOpenCVFrame(video,n,time,level)}
   catch(e){console.warn("OpenCV frame:",e);cvEngineMessage("部分畫面無法使用 OpenCV，改用基本辨識",true)}
@@ -1277,7 +1287,8 @@ function useVideoCandidate(i){
  if(videoBusy||photoBlocked()||photoLoading)return;
  const r=videoReviewGroups[i];if(!r)return;
  resetVideoLayouts();photoRecords[photoFace]={...r,quad:r.quad.map(p=>p.slice()),result:r.result.map(c=>({...c}))};photoApplied.delete(photoFace);cameraMode="review";syncPhotoControls();drawPhoto();photoResultMessage();$("photoEditor").scrollIntoView?.({behavior:"smooth",block:"nearest"});
- videoStatus("已將候選畫面指定為 "+photoFace+" 面；請檢查角點、方向與顏色。");
+ videoStatus("已補上 "+photoFace+" 面。");
+ if(videoAllReady())applyVideoAll();
 }
 
 function collectFaceGroup(groups,record,n){
@@ -1387,13 +1398,147 @@ function assembleObservedSet(set,n,limit=80,scheme=DEFAULT){
  }
  visit(0);return {layouts,exhausted,nodes}
 }
+// A bounded repair search uses evidence from the observed RGB samples and
+// neighbouring frames. It never manufactures a missing face or changes a
+// manually confirmed sticker. Every candidate must pass cubie validation.
+function repairColorChoices(cell,votes={}){
+ if(cell.manual||!cell.rgb)return [];
+ const {h,s,v}=rgbHsv(...cell.rgb),actual=classifySticker(cell.rgb),old=cell.color,
+       ranges={R:[0,15,285,360],O:[15,39],Y:[39,78],G:[78,175],B:[175,285]};
+ function hueGap(color){
+  if(color==="W")return 0;const a=ranges[color];let d=180;
+  for(let i=0;i<a.length;i+=2){if(h>=a[i]&&h<=a[i+1])return 0;
+   for(const x of [a[i],a[i+1]])d=Math.min(d,Math.abs(h-x),360-Math.abs(h-x))}
+  return d
+ }
+ const uncertain=cell.uncertain||(cell.agreement??1)<.86,choices=[];
+ for(const color of Object.keys(PALETTE)){
+  if(color===old)continue;
+  const vote=votes[color]||0,gap=color==="W"?Math.max(0,(s-.30)*100):hueGap(color);
+  let eligible=vote>=.18||actual.color===color;
+  if(color==="W")eligible||=v>.43&&s<.43&&(uncertain||s<.35);
+  else eligible||=s>.19&&v>.24&&gap<=(uncertain?19:7)&&!(old==="W"&&s<.15);
+  if(!eligible)continue;
+  const cost=actual.color===color?.16:vote>=.45?.25:vote>=.18?.55:(uncertain?.75:1.45)+gap*.035;
+  choices.push({color,cost})
+ }
+ return choices.sort((a,b)=>a.cost-b.cost).slice(0,2)
+}
+function repairSetCandidates(groups,n){
+ const colors=Object.keys(PALETTE),target=n*n,top=[...groups.values()].map(g=>{
+  const counts=colors.map(c=>g.best.result.filter(x=>x.color===c).length);
+  return {...g,counts,center:n===3?g.best.result[4].color:null,weight:Math.log1p(g.count)*.9+g.score*1.8}
+ }).sort((a,b)=>b.weight-a.weight).slice(0,16);
+ if(top.length<6)return [];
+ const sets=[],sums=colors.map(()=>0),chosen=[];
+ function visit(i,weight){
+  if(chosen.length===6){
+   const edits=sums.reduce((a,x)=>a+Math.abs(x-target),0)/2;if(edits>4)return;
+   const centerPenalty=n===3?6-new Set(chosen.map(g=>g.center)).size:0;
+   if(centerPenalty>2)return;
+   sets.push({groups:chosen.slice(),duplicate:0,weight:weight-edits*1.4-centerPenalty*.8,edits});
+   sets.sort((a,b)=>b.weight-a.weight);if(sets.length>20)sets.pop();return
+  }
+  for(let j=i;j<=top.length-(6-chosen.length);j++){
+   const g=top[j];chosen.push(g);for(let k=0;k<6;k++)sums[k]+=g.counts[k];
+   visit(j+1,weight+g.weight);chosen.pop();for(let k=0;k<6;k++)sums[k]-=g.counts[k]
+  }
+ }
+ visit(0,0);return sets
+}
+function evidenceRepairVariants(set,n,deadline,cap=100){
+ const colors=Object.keys(PALETTE),target=n*n,groups=set.groups,
+       base=groups.flatMap(g=>g.best.result.map(c=>c.color)),counts=colors.map(c=>base.filter(x=>x===c).length);
+ const positions=[];
+ for(let j=0;j<groups.length;j++){
+  const g=groups[j],ref=g.best.result,aligned=[];
+  for(const s of g.samples||[]){
+   let best=null;for(let k=0;k<4;k++){const c=rotateFaceCells(s.result,n,k),dist=c.reduce((v,x,i)=>v+(x.color===ref[i].color?0:1),0);if(!best||dist<best.dist)best={c,dist}}
+   if(best&&best.dist<=2)aligned.push(best.c)
+  }
+  for(let i=0;i<ref.length;i++){
+   const votes={};let total=0;for(const cells of aligned){const c=cells[i],v=(c.agreement??.8)*(c.uncertain?.4:1);votes[c.color]=(votes[c.color]||0)+v;total+=v}
+   if(total)for(const c of Object.keys(votes))votes[c]/=total;
+   const opts=repairColorChoices(ref[i],votes);
+   if(opts.length)positions.push({index:j*target+i,from:colors.indexOf(ref[i].color),opts:opts.map(o=>({...o,to:colors.indexOf(o.color)}))})
+  }
+ }
+ const missing=()=>counts.reduce((v,x)=>v+Math.max(0,target-x),0);
+ const min=missing();if(min>4||!positions.length)return[];
+ // Prioritize edits that can close the observed color-count deficits.
+ positions.sort((a,b)=>{
+  const score=p=>Math.min(...p.opts.map(o=>o.cost-(counts[p.from]>target&&counts[o.to]<target?1.2:0)));
+  return score(a)-score(b)
+ });positions.length=Math.min(positions.length,28);
+ const results=[],changes=[];let nodes=0;
+ function search(start,remaining,cost){
+  if(++nodes>110000||Date.now()>deadline)return;
+  const need=missing();if(need>remaining)return;
+  if(!remaining){
+   if(need)return;results.push({changes:changes.slice(),cost});
+   results.sort((a,b)=>a.cost-b.cost);if(results.length>cap)results.pop();return
+  }
+  if(results.length>=cap&&cost>=results.at(-1).cost)return;
+  for(let i=start;i<=positions.length-remaining;i++){
+   const p=positions[i];
+   for(const o of p.opts){
+    if(need===remaining&&!(counts[p.from]>target&&counts[o.to]<target))continue;
+    counts[p.from]--;counts[o.to]++;changes.push({index:p.index,color:o.color,cost:o.cost});
+    search(i+1,remaining-1,cost+o.cost);
+    changes.pop();counts[p.from]++;counts[o.to]++;
+   }
+   if(Date.now()>deadline||nodes>110000)return;
+  }
+ }
+ const first=Math.max(1,min||2),last=Math.min(4,Math.max(2,min+1));
+ for(let depth=first;depth<=last;depth++){search(0,depth,0);if(Date.now()>deadline||nodes>110000)break}
+ return results
+}
+function correctedObservedSet(set,variant,n){
+ const size=n*n,groups=set.groups.map(g=>({...g,best:{...g.best,result:g.best.result.map(c=>({...c}))}}));
+ for(const patch of variant.changes){
+  const j=Math.floor(patch.index/size),i=patch.index%size,cell=groups[j].best.result[i];
+  groups[j].best.result[i]={...cell,observedColor:cell.color,color:patch.color,corrected:true,uncertain:true};
+ }
+ groups.forEach(g=>{g.signature=faceSignature(g.best.result,n);g.center=n===3?g.best.result[4].color:null});
+ return {...set,groups,repairCount:variant.changes.length,repairCost:variant.cost};
+}
+async function findExactVideoLayout(groups,n,ticket){
+ const sets=observedFaceSets(groups,n);
+ for(let i=0;i<sets.length;i++){
+  if(ticket!==videoTicket||cubeN!==n||photoBlocked())return null;
+  let result=assembleObservedSet(sets[i],n);
+  if(!result.layouts.length)result=assembleObservedSet(sets[i],n,80,{...DEFAULT,R:DEFAULT.L,L:DEFAULT.R});
+  if(result.layouts.length)return result;
+  if(i%3===2)await new Promise(resolve=>setTimeout(resolve,0));
+ }
+ return null
+}
+async function repairVideoLayout(groups,n,ticket){
+ const sets=repairSetCandidates(groups,n),deadline=Date.now()+8500;
+ let checked=0;
+ for(let i=0;i<sets.length&&checked<180&&Date.now()<deadline;i++){
+  if(ticket!==videoTicket||cubeN!==n||photoBlocked())return null;
+  const variants=evidenceRepairVariants(sets[i],n,Math.min(deadline,Date.now()+900),50);
+  for(const variant of variants){
+   if(ticket!==videoTicket||cubeN!==n||Date.now()>deadline||checked++>180)return null;
+   const set=correctedObservedSet(sets[i],variant,n);
+   let r=assembleObservedSet(set,n,12);
+   if(!r.layouts.length)r=assembleObservedSet(set,n,12,{...DEFAULT,R:DEFAULT.L,L:DEFAULT.R});
+   if(r.layouts.length){for(const l of r.layouts){l.repairCount=set.repairCount;l.repairCost=set.repairCost}return r}
+   if(checked%5===0)await new Promise(resolve=>setTimeout(resolve,0));
+  }
+ }
+ return null
+}
+
 function selectVideoLayout(index){
  if(!videoLayouts.length||index<0||index>=videoLayouts.length)return;
  videoLayoutIndex=index;const l=videoLayouts[index];photoRecords={};
  for(let i=0;i<6;i++){const f=ORDER[i],m=l.mapping[i];photoRecords[f]=rotateVideoRecord(l.groups[m.group].best,m.turn)}
  photoApplied.clear();photoFace="F";photoDrag=null;cameraMode="review";
  syncPhotoControls();drawPhoto();photoResultMessage();
- videoStatus(videoAmbiguous?"找到多種符合色塊結構的排列。請使用上一個／下一個候選，逐面比對實際魔方後再匯入。":"已自動辨識六面與各面方向，通過顏色總數及魔方結構檢查。請核對後一次匯入。",videoAmbiguous);
+ videoStatus("六面已組合"+(l.repairCount?" · 自動校正 "+l.repairCount+" 格":"")+(videoAmbiguous?" · 已選最符合辨識結果的排列":"")+"。");
 }
 function resetVideoLayouts(){
  videoLayouts=[];videoLayoutIndex=0;videoAmbiguous=false;videoScanObserved=0;
@@ -1418,21 +1563,34 @@ async function autoExtractVideo(){
   }
   videoStatus("正在比對六面相鄰色塊、方向、角塊與棱塊…");await new Promise(resolve=>setTimeout(resolve,0));
   consensusVideoGroups(groups,n);renderVideoReview(groups,weak);
-  const sets=observedFaceSets(groups,n);
-  let found=null;
-  for(let i=0;i<sets.length;i++){
-   if(ticket!==videoTicket||cubeN!==n||photoBlocked())return;
-   let result=assembleObservedSet(sets[i],n);
-   if(!result.layouts.length)result=assembleObservedSet(sets[i],n,80,{...DEFAULT,R:DEFAULT.L,L:DEFAULT.R});
-   if(result.layouts.length){found=result;break}
-   if(i%3===2)await new Promise(resolve=>setTimeout(resolve,0));
+  let found=await findExactVideoLayout(groups,n,ticket);
+  if(!found&&ticket===videoTicket){
+   videoStatus("正在自動校正低信心色塊並比對合法角塊、棱塊…");
+   found=await repairVideoLayout(groups,n,ticket);
   }
+  if(!found&&ticket===videoTicket){
+   // A second pass samples between the first pass's timestamps with a larger
+   // resolution. Missing observations are not guessed from unrelated frames.
+   const extra=Math.min(48,Math.max(20,Math.ceil(duration*2)));
+   for(let i=0;i<extra;i++){
+    if(ticket!==videoTicket||cubeN!==n||photoBlocked())return;
+    videoStatus("高精度補掃 "+(i+1)+" / "+extra+" · 正在自動補齊六面…");
+    const t=await seekVideo((i+.23)*duration/extra,ticket);if(ticket!==videoTicket)return;
+    const r=scanUnorderedFrame(scanVideo,n,t,"max");addVideoVote(groups,r,n);
+    if(r.detected===false&&r.componentSupport>=.5&&r.gridEvidence>=.22)collectFaceGroup(groups,r,n);
+    if(i%3===2)await new Promise(resolve=>setTimeout(resolve,0));
+   }
+   consensusVideoGroups(groups,n);renderVideoReview(groups,weak);
+   found=await findExactVideoLayout(groups,n,ticket)||await repairVideoLayout(groups,n,ticket);
+  }
+  if(ticket!==videoTicket||cubeN!==n)return;
   if(!found){
-   videoStatus("找到 "+groups.size+" 種候選面，但無法組合成合法魔方。已保留候選影格：可選擇目標面，再點候選畫面逐面補齊，也可用時間軸擷取；請核對低信心色塊。",true);return;
+   videoStatus("已完成兩輪辨識。點選候選影格補齊尚未確認的面，完成六面後即可直接解算。");return;
   }
   videoLayouts=found.layouts;videoAmbiguous=found.layouts.length>1||!found.exhausted||found.layouts[0].duplicate>0;
   selectVideoLayout(0);
-  await seekVideo(photoRecords.F.videoTime,ticket);
+  videoBusy=false;videoInternalSeek=false;syncPhotoControls();applyVideoAll();
+
  }catch(e){if(ticket===videoTicket)videoStatus(e.message||"自動辨識失敗，請手動選擇畫面。",true)}
  finally{if(ticket===videoTicket){videoBusy=false;videoInternalSeek=false;syncPhotoControls()}}
 }
@@ -1455,19 +1613,45 @@ async function captureVideoFace(){
   syncPhotoControls();drawPhoto();photoResultMessage();videoStatus("已擷取 "+f+" 面（"+videoTime(r.videoTime)+"）。請核對照片；可繼續選擇其他面。");
  }catch(e){if(ticket===videoTicket)videoStatus(e.message||"無法擷取影片畫面。",true)}
  finally{if(ticket===videoTicket){videoBusy=false;syncPhotoControls()}}
+ if(ticket===videoTicket&&videoAllReady())applyVideoAll();
 }
-function applyVideoAll(){
+async function applyVideoAll(){
  if(!videoAllReady()||videoBusy||photoBlocked()||photoLoading)return;
  try{
-  const stickers=stickersFromRecords(photoRecords),v=candidateValidity(stickers);
+  let stickers=stickersFromRecords(photoRecords),v=candidateValidity(stickers);
+  if(!v.valid){
+   const ticket=videoTicket,n=cubeN;videoBusy=true;syncPhotoControls();videoStatus("正在自動校正六面並計算可還原排列…");
+   await new Promise(r=>setTimeout(r,0));
+   if(ticket!==videoTicket||cubeN!==n)return;
+   const groups=Array.from(ORDER,f=>{const best=photoRecords[f];return {best,signature:faceSignature(best.result,n),center:n===3?best.result[4].color:null,score:videoCandidateScore(best),count:1,episodes:1,samples:[]}});
+   const set={groups,duplicate:0},deadline=Date.now()+4500;
+   let result=assembleObservedSet(set,n,12);
+   if(!result.layouts.length)result=assembleObservedSet(set,n,12,{...DEFAULT,R:DEFAULT.L,L:DEFAULT.R});
+   if(!result.layouts.length){
+    for(const variant of evidenceRepairVariants(set,n,Math.min(deadline,Date.now()+1200),70)){
+     if(Date.now()>deadline)break;
+     const fixed=correctedObservedSet(set,variant,n);
+     result=assembleObservedSet(fixed,n,12);
+     if(!result.layouts.length)result=assembleObservedSet(fixed,n,12,{...DEFAULT,R:DEFAULT.L,L:DEFAULT.R});
+     if(result.layouts.length){result.layouts.forEach(l=>{l.repairCount=fixed.repairCount;l.repairCost=fixed.repairCost});break}
+    }
+   }
+   if(ticket!==videoTicket||cubeN!==n)return;
+   if(!result.layouts.length){videoBusy=false;syncPhotoControls();videoStatus("點選黃框色塊補充顏色，完成後即可直接解算。");return}
+   videoLayouts=result.layouts;videoAmbiguous=result.layouts.length>1||!result.exhausted;selectVideoLayout(0);videoBusy=false;syncPhotoControls();
+   stickers=stickersFromRecords(photoRecords);v=candidateValidity(stickers);if(!v.valid)return;
+  }
+  const layout=videoLayouts[videoLayoutIndex],adjusted=layout?.repairCount||0;
   releaseCamera();cameraStatus("");scanVideo.pause();invalidate();known=null;pieces=makeCube(stickers);photoApplied=new Set(PHOTO_ORDER);yaw=-.62;pitch=.48;zoom=1;
-  render();videoStatus(v.valid?"六面已一次匯入 3D 魔方，可開始解算。":"六面已匯入，但顏色數量或魔方結構不合法，請檢查並修正 3D 顏色後再解算。",!v.valid);
-  status(v.valid?"影片六面已匯入，請按「檢查並開始解算」。":"影片六面已匯入，但需修正辨識錯誤。",v.valid?"good":"error");photoMessage("六面已匯入；可在 3D 魔方修正顏色。");
- }catch(e){videoStatus(e.message,true)}
+  render();videoStatus("六面已自動匯入"+(adjusted?" · 校正 "+adjusted+" 格":"")+(videoAmbiguous?" · 使用最符合辨識結果的候選排列":"")+" · 正在計算還原公式…");
+  photoMessage("六面已匯入 3D 魔方。");solve();
+ }catch(e){videoBusy=false;syncPhotoControls();videoStatus("已保留辨識結果，可再次開始解算。")}
 }
+function chooseVideoSolution(index){if(videoBusy||photoBlocked()||index<0||index>=videoLayouts.length)return;selectVideoLayout(index);applyVideoAll()}
+
 for(const f of PHOTO_ORDER)$("videoThumbBtn"+f).onclick=()=>{selectPhotoFace(f);$("photoEditor").scrollIntoView?.({behavior:"smooth",block:"nearest"})};
 for(const id of ["videoFile","videoRecordFile"])$(id).onchange=e=>{const file=e.target.files?.[0];e.target.value="";loadVideo(file)};
-$("videoPrevLayout").onclick=()=>selectVideoLayout(videoLayoutIndex-1);$("videoNextLayout").onclick=()=>selectVideoLayout(videoLayoutIndex+1);
+$("videoPrevLayout").onclick=()=>chooseVideoSolution(videoLayoutIndex-1);$("videoNextLayout").onclick=()=>chooseVideoSolution(videoLayoutIndex+1);
 $("videoAuto").onclick=autoExtractVideo;$("videoJump").onclick=()=>jumpToVideoFace();$("videoCapture").onclick=captureVideoFace;$("videoClose").onclick=closeVideo;$("videoApplyAll").onclick=applyVideoAll;
 $("videoSeek").onchange=e=>jumpToVideoFace(Number(e.target.value));
 for(const name of ["timeupdate","seeked","durationchange"])scanVideo.addEventListener(name,()=>{if(!videoInternalSeek){$("videoTime").textContent=videoTime(scanVideo.currentTime);if(videoAvailable())$("videoSeek").value=String(Math.min(scanVideo.currentTime,scanVideo.duration-.02))}});
@@ -1557,7 +1741,7 @@ photoCanvas.addEventListener("pointerdown",e=>{
  if(!r.result||!PALETTE[color])return;
  const project=photoProjector(r.quad),centers=r.result.map((_,j)=>project((j%cubeN+.5)/cubeN,(Math.floor(j/cubeN)+.5)/cubeN)),distances=centers.map(q=>Math.hypot(q[0]-p[0],q[1]-p[1])),j=distances.indexOf(Math.min(...distances));
  const pitch=Math.min(Math.hypot(r.quad[1][0]-r.quad[0][0],r.quad[1][1]-r.quad[0][1]),Math.hypot(r.quad[3][0]-r.quad[0][0],r.quad[3][1]-r.quad[0][1]))/cubeN;
- if(distances[j]<=pitch*.42){r.result[j]={...r.result[j],color,uncertain:false,manual:true,agreement:1};photoApplied.delete(photoFace);if(r.videoTime!=null)resetVideoLayouts();drawPhoto();photoResultMessage();syncPhotoControls()}
+ if(distances[j]<=pitch*.42){r.result[j]={...r.result[j],color,uncertain:false,manual:true,agreement:1};photoApplied.delete(photoFace);if(r.videoTime!=null)resetVideoLayouts();drawPhoto();photoResultMessage();syncPhotoControls();if(r.videoTime!=null&&videoAllReady()&&candidateValidity(stickersFromRecords(photoRecords)).valid)applyVideoAll()}
 });
 photoCanvas.addEventListener("pointermove",e=>{
  if(!photoDrag||photoDrag.id!==e.pointerId)return;const r=photoRecords[photoFace];if(!r)return;
@@ -1788,5 +1972,2065 @@ new ResizeObserver(resize).observe(canvas);paintPalette();resetPhotos();render()
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+</script>
+<script type="text/plain" id="cubejs-engine">/*
+Copyright (c) 2013-2017 Petri Lehtinen <petri@digip.org>
+Copyright (c) 2018 Ludovic Fernandez
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+*/
+(function() {
+  // Centers
+  var B, BL, BR, Cube, D, DB, DBL, DF, DFR, DL, DLF, DR, DRB, F, FL, FR, L, R, U, UB, UBR, UF, UFL, UL, ULB, UR, URF, centerColor, centerFacelet, cornerColor, cornerFacelet, edgeColor, edgeFacelet;
+
+  [U, R, F, D, L, B] = [0, 1, 2, 3, 4, 5];
+
+  // Corners
+  [URF, UFL, ULB, UBR, DFR, DLF, DBL, DRB] = [0, 1, 2, 3, 4, 5, 6, 7];
+
+  // Edges
+  [UR, UF, UL, UB, DR, DF, DL, DB, FR, FL, BL, BR] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+
+  [centerFacelet, cornerFacelet, edgeFacelet] = (function() {
+    var _B, _D, _F, _L, _R, _U;
+    _U = function(x) {
+      return x - 1;
+    };
+    _R = function(x) {
+      return _U(9) + x;
+    };
+    _F = function(x) {
+      return _R(9) + x;
+    };
+    _D = function(x) {
+      return _F(9) + x;
+    };
+    _L = function(x) {
+      return _D(9) + x;
+    };
+    _B = function(x) {
+      return _L(9) + x;
+    };
+    return [
+      // Centers
+      [4,
+      13,
+      22,
+      31,
+      40,
+      49],
+      // Corners
+      [[_U(9),
+      _R(1),
+      _F(3)],
+      [_U(7),
+      _F(1),
+      _L(3)],
+      [_U(1),
+      _L(1),
+      _B(3)],
+      [_U(3),
+      _B(1),
+      _R(3)],
+      [_D(3),
+      _F(9),
+      _R(7)],
+      [_D(1),
+      _L(9),
+      _F(7)],
+      [_D(7),
+      _B(9),
+      _L(7)],
+      [_D(9),
+      _R(9),
+      _B(7)]],
+      // Edges
+      [[_U(6),
+      _R(2)],
+      [_U(8),
+      _F(2)],
+      [_U(4),
+      _L(2)],
+      [_U(2),
+      _B(2)],
+      [_D(6),
+      _R(8)],
+      [_D(2),
+      _F(8)],
+      [_D(4),
+      _L(8)],
+      [_D(8),
+      _B(8)],
+      [_F(6),
+      _R(4)],
+      [_F(4),
+      _L(6)],
+      [_B(6),
+      _L(4)],
+      [_B(4),
+      _R(6)]]
+    ];
+  })();
+
+  centerColor = ['U', 'R', 'F', 'D', 'L', 'B'];
+
+  cornerColor = [['U', 'R', 'F'], ['U', 'F', 'L'], ['U', 'L', 'B'], ['U', 'B', 'R'], ['D', 'F', 'R'], ['D', 'L', 'F'], ['D', 'B', 'L'], ['D', 'R', 'B']];
+
+  edgeColor = [['U', 'R'], ['U', 'F'], ['U', 'L'], ['U', 'B'], ['D', 'R'], ['D', 'F'], ['D', 'L'], ['D', 'B'], ['F', 'R'], ['F', 'L'], ['B', 'L'], ['B', 'R']];
+
+  Cube = (function() {
+    var faceNames, faceNums, parseAlg;
+
+    class Cube {
+      constructor(other) {
+        var x;
+        if (other != null) {
+          this.init(other);
+        } else {
+          this.identity();
+        }
+        // For moves to avoid allocating new objects each time
+        this.newCenter = (function() {
+          var k, results;
+          results = [];
+          for (x = k = 0; k <= 5; x = ++k) {
+            results.push(0);
+          }
+          return results;
+        })();
+        this.newCp = (function() {
+          var k, results;
+          results = [];
+          for (x = k = 0; k <= 7; x = ++k) {
+            results.push(0);
+          }
+          return results;
+        })();
+        this.newEp = (function() {
+          var k, results;
+          results = [];
+          for (x = k = 0; k <= 11; x = ++k) {
+            results.push(0);
+          }
+          return results;
+        })();
+        this.newCo = (function() {
+          var k, results;
+          results = [];
+          for (x = k = 0; k <= 7; x = ++k) {
+            results.push(0);
+          }
+          return results;
+        })();
+        this.newEo = (function() {
+          var k, results;
+          results = [];
+          for (x = k = 0; k <= 11; x = ++k) {
+            results.push(0);
+          }
+          return results;
+        })();
+      }
+
+      init(state) {
+        this.center = state.center.slice(0);
+        this.co = state.co.slice(0);
+        this.ep = state.ep.slice(0);
+        this.cp = state.cp.slice(0);
+        return this.eo = state.eo.slice(0);
+      }
+
+      identity() {
+        var x;
+        // Initialize to the identity cube
+        this.center = [0, 1, 2, 3, 4, 5];
+        this.cp = [0, 1, 2, 3, 4, 5, 6, 7];
+        this.co = (function() {
+          var k, results;
+          results = [];
+          for (x = k = 0; k <= 7; x = ++k) {
+            results.push(0);
+          }
+          return results;
+        })();
+        this.ep = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+        return this.eo = (function() {
+          var k, results;
+          results = [];
+          for (x = k = 0; k <= 11; x = ++k) {
+            results.push(0);
+          }
+          return results;
+        })();
+      }
+
+      toJSON() {
+        return {
+          center: this.center,
+          cp: this.cp,
+          co: this.co,
+          ep: this.ep,
+          eo: this.eo
+        };
+      }
+
+      asString() {
+        var corner, edge, i, k, l, m, n, o, ori, p, result;
+        result = [];
+        for (i = k = 0; k <= 5; i = ++k) {
+          result[9 * i + 4] = centerColor[this.center[i]];
+        }
+        for (i = l = 0; l <= 7; i = ++l) {
+          corner = this.cp[i];
+          ori = this.co[i];
+          for (n = m = 0; m <= 2; n = ++m) {
+            result[cornerFacelet[i][(n + ori) % 3]] = cornerColor[corner][n];
+          }
+        }
+        for (i = o = 0; o <= 11; i = ++o) {
+          edge = this.ep[i];
+          ori = this.eo[i];
+          for (n = p = 0; p <= 1; n = ++p) {
+            result[edgeFacelet[i][(n + ori) % 2]] = edgeColor[edge][n];
+          }
+        }
+        return result.join('');
+      }
+
+      static fromString(str) {
+        var col1, col2, cube, i, j, k, l, m, o, ori, p, q, r, ref;
+        cube = new Cube;
+        for (i = k = 0; k <= 5; i = ++k) {
+          for (j = l = 0; l <= 5; j = ++l) {
+            if (str[9 * i + 4] === centerColor[j]) {
+              cube.center[i] = j;
+            }
+          }
+        }
+        for (i = m = 0; m <= 7; i = ++m) {
+          for (ori = o = 0; o <= 2; ori = ++o) {
+            if ((ref = str[cornerFacelet[i][ori]]) === 'U' || ref === 'D') {
+              break;
+            }
+          }
+          col1 = str[cornerFacelet[i][(ori + 1) % 3]];
+          col2 = str[cornerFacelet[i][(ori + 2) % 3]];
+          for (j = p = 0; p <= 7; j = ++p) {
+            if (col1 === cornerColor[j][1] && col2 === cornerColor[j][2]) {
+              cube.cp[i] = j;
+              cube.co[i] = ori % 3;
+            }
+          }
+        }
+        for (i = q = 0; q <= 11; i = ++q) {
+          for (j = r = 0; r <= 11; j = ++r) {
+            if (str[edgeFacelet[i][0]] === edgeColor[j][0] && str[edgeFacelet[i][1]] === edgeColor[j][1]) {
+              cube.ep[i] = j;
+              cube.eo[i] = 0;
+              break;
+            }
+            if (str[edgeFacelet[i][0]] === edgeColor[j][1] && str[edgeFacelet[i][1]] === edgeColor[j][0]) {
+              cube.ep[i] = j;
+              cube.eo[i] = 1;
+              break;
+            }
+          }
+        }
+        return cube;
+      }
+
+      clone() {
+        return new Cube(this.toJSON());
+      }
+
+      // A class method returning a new random cube
+      static random() {
+        return new Cube().randomize();
+      }
+
+      isSolved() {
+        var c, cent, clone, e, k, l, m;
+        clone = this.clone();
+        clone.move(clone.upright());
+        for (cent = k = 0; k <= 5; cent = ++k) {
+          if (clone.center[cent] !== cent) {
+            return false;
+          }
+        }
+        for (c = l = 0; l <= 7; c = ++l) {
+          if (clone.cp[c] !== c) {
+            return false;
+          }
+          if (clone.co[c] !== 0) {
+            return false;
+          }
+        }
+        for (e = m = 0; m <= 11; e = ++m) {
+          if (clone.ep[e] !== e) {
+            return false;
+          }
+          if (clone.eo[e] !== 0) {
+            return false;
+          }
+        }
+        return true;
+      }
+
+      // Multiply this Cube with another Cube, restricted to centers.
+      centerMultiply(other) {
+        var from, k, to;
+        for (to = k = 0; k <= 5; to = ++k) {
+          from = other.center[to];
+          this.newCenter[to] = this.center[from];
+        }
+        [this.center, this.newCenter] = [this.newCenter, this.center];
+        return this;
+      }
+
+      // Multiply this Cube with another Cube, restricted to corners.
+      cornerMultiply(other) {
+        var from, k, to;
+        for (to = k = 0; k <= 7; to = ++k) {
+          from = other.cp[to];
+          this.newCp[to] = this.cp[from];
+          this.newCo[to] = (this.co[from] + other.co[to]) % 3;
+        }
+        [this.cp, this.newCp] = [this.newCp, this.cp];
+        [this.co, this.newCo] = [this.newCo, this.co];
+        return this;
+      }
+
+      // Multiply this Cube with another Cube, restricted to edges
+      edgeMultiply(other) {
+        var from, k, to;
+        for (to = k = 0; k <= 11; to = ++k) {
+          from = other.ep[to];
+          this.newEp[to] = this.ep[from];
+          this.newEo[to] = (this.eo[from] + other.eo[to]) % 2;
+        }
+        [this.ep, this.newEp] = [this.newEp, this.ep];
+        [this.eo, this.newEo] = [this.newEo, this.eo];
+        return this;
+      }
+
+      // Multiply this cube with another Cube
+      multiply(other) {
+        this.centerMultiply(other);
+        this.cornerMultiply(other);
+        this.edgeMultiply(other);
+        return this;
+      }
+
+      move(arg) {
+        var face, k, l, len, move, power, ref, ref1, x;
+        ref = parseAlg(arg);
+        for (k = 0, len = ref.length; k < len; k++) {
+          move = ref[k];
+          face = move / 3 | 0;
+          power = move % 3;
+          for (x = l = 0, ref1 = power; (0 <= ref1 ? l <= ref1 : l >= ref1); x = 0 <= ref1 ? ++l : --l) {
+            this.multiply(Cube.moves[face]);
+          }
+        }
+        return this;
+      }
+
+      upright() {
+        var clone, i, j, k, l, result;
+        clone = this.clone();
+        result = [];
+        for (i = k = 0; k <= 5; i = ++k) {
+          if (clone.center[i] === F) {
+            break;
+          }
+        }
+        switch (i) {
+          case D:
+            result.push("x");
+            break;
+          case U:
+            result.push("x'");
+            break;
+          case B:
+            result.push("x2");
+            break;
+          case R:
+            result.push("y");
+            break;
+          case L:
+            result.push("y'");
+        }
+        if (result.length) {
+          clone.move(result[0]);
+        }
+        for (j = l = 0; l <= 5; j = ++l) {
+          if (clone.center[j] === U) {
+            break;
+          }
+        }
+        switch (j) {
+          case L:
+            result.push("z");
+            break;
+          case R:
+            result.push("z'");
+            break;
+          case D:
+            result.push("z2");
+        }
+        return result.join(' ');
+      }
+
+      static inverse(arg) {
+        var face, k, len, move, power, result, str;
+        result = (function() {
+          var k, len, ref, results;
+          ref = parseAlg(arg);
+          results = [];
+          for (k = 0, len = ref.length; k < len; k++) {
+            move = ref[k];
+            face = move / 3 | 0;
+            power = move % 3;
+            results.push(face * 3 + -(power - 1) + 1);
+          }
+          return results;
+        })();
+        result.reverse();
+        if (typeof arg === 'string') {
+          str = '';
+          for (k = 0, len = result.length; k < len; k++) {
+            move = result[k];
+            face = move / 3 | 0;
+            power = move % 3;
+            str += faceNames[face];
+            if (power === 1) {
+              str += '2';
+            } else if (power === 2) {
+              str += "'";
+            }
+            str += ' ';
+          }
+          return str.substring(0, str.length - 1);
+        } else if (arg.length != null) {
+          return result;
+        } else {
+          return result[0];
+        }
+      }
+
+    };
+
+    Cube.prototype.randomize = (function() {
+      var arePermutationsValid, generateValidRandomOrientation, generateValidRandomPermutation, getNumSwaps, isOrientationValid, randint, randomizeOrientation, result, shuffle;
+      randint = function(min, max) {
+        return min + Math.floor(Math.random() * (max - min + 1));
+      };
+      // Fisher-Yates shuffle adapted from https://stackoverflow.com/questions/2450954/how-to-randomize-shuffle-a-javascript-array
+      shuffle = function(array) {
+        var currentIndex, randomIndex, temporaryValue;
+        currentIndex = array.length;
+        // While there remain elements to shuffle...
+        while (currentIndex !== 0) {
+          // Pick a remaining element...
+          randomIndex = randint(0, currentIndex - 1);
+          currentIndex -= 1;
+          // And swap it with the current element.
+          temporaryValue = array[currentIndex];
+          [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        }
+      };
+      getNumSwaps = function(arr) {
+        var cur, cycleLength, i, k, numSwaps, ref, seen, x;
+        numSwaps = 0;
+        seen = (function() {
+          var k, ref, results;
+          results = [];
+          for (x = k = 0, ref = arr.length - 1; (0 <= ref ? k <= ref : k >= ref); x = 0 <= ref ? ++k : --k) {
+            results.push(false);
+          }
+          return results;
+        })();
+        while (true) {
+          // We compute the cycle decomposition
+          cur = -1;
+          for (i = k = 0, ref = arr.length - 1; (0 <= ref ? k <= ref : k >= ref); i = 0 <= ref ? ++k : --k) {
+            if (!seen[i]) {
+              cur = i;
+              break;
+            }
+          }
+          if (cur === -1) {
+            break;
+          }
+          cycleLength = 0;
+          while (!seen[cur]) {
+            seen[cur] = true;
+            cycleLength++;
+            cur = arr[cur];
+          }
+          // A cycle is equivalent to cycleLength + 1 swaps
+          numSwaps += cycleLength + 1;
+        }
+        return numSwaps;
+      };
+      arePermutationsValid = function(cp, ep) {
+        var numSwaps;
+        numSwaps = getNumSwaps(ep) + getNumSwaps(cp);
+        return numSwaps % 2 === 0;
+      };
+      generateValidRandomPermutation = function(cp, ep) {
+        // Each shuffle only takes around 12 operations and there's a 50%
+        // chance of a valid permutation so it'll finish in very good time
+        shuffle(ep);
+        shuffle(cp);
+        while (!arePermutationsValid(cp, ep)) {
+          shuffle(ep);
+          shuffle(cp);
+        }
+      };
+      randomizeOrientation = function(arr, numOrientations) {
+        var i, k, ori, ref;
+        ori = 0;
+        for (i = k = 0, ref = arr.length - 1; (0 <= ref ? k <= ref : k >= ref); i = 0 <= ref ? ++k : --k) {
+          ori += (arr[i] = randint(0, numOrientations - 1));
+        }
+      };
+      isOrientationValid = function(arr, numOrientations) {
+        return arr.reduce(function(a, b) {
+          return a + b;
+        }) % numOrientations === 0;
+      };
+      generateValidRandomOrientation = function(co, eo) {
+        // There is a 1/2 and 1/3 probably respectively of each of these
+        // succeeding so the probability of them running 10 times before
+        // success is already only 1% and only gets exponentially lower
+        // and each generation is only in the 10s of operations which is nothing
+        randomizeOrientation(co, 3);
+        while (!isOrientationValid(co, 3)) {
+          randomizeOrientation(co, 3);
+        }
+        randomizeOrientation(eo, 2);
+        while (!isOrientationValid(eo, 2)) {
+          randomizeOrientation(eo, 2);
+        }
+      };
+      result = function() {
+        generateValidRandomPermutation(this.cp, this.ep);
+        generateValidRandomOrientation(this.co, this.eo);
+        return this;
+      };
+      return result;
+    })();
+
+    Cube.moves = [
+      {
+        // U
+        center: [0, 1, 2, 3, 4, 5],
+        cp: [UBR,
+      URF,
+      UFL,
+      ULB,
+      DFR,
+      DLF,
+      DBL,
+      DRB],
+        co: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0],
+        ep: [UB,
+      UR,
+      UF,
+      UL,
+      DR,
+      DF,
+      DL,
+      DB,
+      FR,
+      FL,
+      BL,
+      BR],
+        eo: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0]
+      },
+      {
+        // R
+        center: [0, 1, 2, 3, 4, 5],
+        cp: [DFR,
+      UFL,
+      ULB,
+      URF,
+      DRB,
+      DLF,
+      DBL,
+      UBR],
+        co: [2,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0,
+      2],
+        ep: [FR,
+      UF,
+      UL,
+      UB,
+      BR,
+      DF,
+      DL,
+      DB,
+      DR,
+      FL,
+      BL,
+      UR],
+        eo: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0]
+      },
+      {
+        // F
+        center: [0, 1, 2, 3, 4, 5],
+        cp: [UFL,
+      DLF,
+      ULB,
+      UBR,
+      URF,
+      DFR,
+      DBL,
+      DRB],
+        co: [1,
+      2,
+      0,
+      0,
+      2,
+      1,
+      0,
+      0],
+        ep: [UR,
+      FL,
+      UL,
+      UB,
+      DR,
+      FR,
+      DL,
+      DB,
+      UF,
+      DF,
+      BL,
+      BR],
+        eo: [0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1,
+      0,
+      0]
+      },
+      {
+        // D
+        center: [0, 1, 2, 3, 4, 5],
+        cp: [URF,
+      UFL,
+      ULB,
+      UBR,
+      DLF,
+      DBL,
+      DRB,
+      DFR],
+        co: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0],
+        ep: [UR,
+      UF,
+      UL,
+      UB,
+      DF,
+      DL,
+      DB,
+      DR,
+      FR,
+      FL,
+      BL,
+      BR],
+        eo: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0]
+      },
+      {
+        // L
+        center: [0, 1, 2, 3, 4, 5],
+        cp: [URF,
+      ULB,
+      DBL,
+      UBR,
+      DFR,
+      UFL,
+      DLF,
+      DRB],
+        co: [0,
+      1,
+      2,
+      0,
+      0,
+      2,
+      1,
+      0],
+        ep: [UR,
+      UF,
+      BL,
+      UB,
+      DR,
+      DF,
+      FL,
+      DB,
+      FR,
+      UL,
+      DL,
+      BR],
+        eo: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0]
+      },
+      {
+        // B
+        center: [0, 1, 2, 3, 4, 5],
+        cp: [URF,
+      UFL,
+      UBR,
+      DRB,
+      DFR,
+      DLF,
+      ULB,
+      DBL],
+        co: [0,
+      0,
+      1,
+      2,
+      0,
+      0,
+      2,
+      1],
+        ep: [UR,
+      UF,
+      UL,
+      BR,
+      DR,
+      DF,
+      DL,
+      BL,
+      FR,
+      FL,
+      UB,
+      DB],
+        eo: [0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      0,
+      1,
+      0,
+      0,
+      1,
+      1]
+      },
+      {
+        // E
+        center: [U,
+      F,
+      L,
+      D,
+      B,
+      R],
+        cp: [URF,
+      UFL,
+      ULB,
+      UBR,
+      DFR,
+      DLF,
+      DBL,
+      DRB],
+        co: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0],
+        ep: [UR,
+      UF,
+      UL,
+      UB,
+      DR,
+      DF,
+      DL,
+      DB,
+      FL,
+      BL,
+      BR,
+      FR],
+        eo: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      1,
+      1,
+      1]
+      },
+      {
+        // M
+        center: [B,
+      R,
+      U,
+      F,
+      L,
+      D],
+        cp: [URF,
+      UFL,
+      ULB,
+      UBR,
+      DFR,
+      DLF,
+      DBL,
+      DRB],
+        co: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0],
+        ep: [UR,
+      UB,
+      UL,
+      DB,
+      DR,
+      UF,
+      DL,
+      DF,
+      FR,
+      FL,
+      BL,
+      BR],
+        eo: [0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0]
+      },
+      {
+        // S
+        center: [L,
+      U,
+      F,
+      R,
+      D,
+      B],
+        cp: [URF,
+      UFL,
+      ULB,
+      UBR,
+      DFR,
+      DLF,
+      DBL,
+      DRB],
+        co: [0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0],
+        ep: [UL,
+      UF,
+      DL,
+      UB,
+      UR,
+      DF,
+      DR,
+      DB,
+      FR,
+      FL,
+      BL,
+      BR],
+        eo: [1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      1,
+      0,
+      0,
+      0,
+      0,
+      0]
+      }
+    ];
+
+    faceNums = {
+      U: 0,
+      R: 1,
+      F: 2,
+      D: 3,
+      L: 4,
+      B: 5,
+      E: 6,
+      M: 7,
+      S: 8,
+      x: 9,
+      y: 10,
+      z: 11,
+      u: 12,
+      r: 13,
+      f: 14,
+      d: 15,
+      l: 16,
+      b: 17
+    };
+
+    faceNames = {
+      0: 'U',
+      1: 'R',
+      2: 'F',
+      3: 'D',
+      4: 'L',
+      5: 'B',
+      6: 'E',
+      7: 'M',
+      8: 'S',
+      9: 'x',
+      10: 'y',
+      11: 'z',
+      12: 'u',
+      13: 'r',
+      14: 'f',
+      15: 'd',
+      16: 'l',
+      17: 'b'
+    };
+
+    parseAlg = function(arg) {
+      var k, len, move, part, power, ref, results;
+      if (typeof arg === 'string') {
+        ref = arg.split(/\s+/);
+        // String
+        results = [];
+        for (k = 0, len = ref.length; k < len; k++) {
+          part = ref[k];
+          if (part.length === 0) {
+            // First and last can be empty
+            continue;
+          }
+          if (part.length > 2) {
+            throw new Error(`Invalid move: ${part}`);
+          }
+          move = faceNums[part[0]];
+          if (move === void 0) {
+            throw new Error(`Invalid move: ${part}`);
+          }
+          if (part.length === 1) {
+            power = 0;
+          } else {
+            if (part[1] === '2') {
+              power = 1;
+            } else if (part[1] === "'") {
+              power = 2;
+            } else {
+              throw new Error(`Invalid move: ${part}`);
+            }
+          }
+          results.push(move * 3 + power);
+        }
+        return results;
+      } else if (arg.length != null) {
+        // Already an array
+        return arg;
+      } else {
+        // A single move
+        return [arg];
+      }
+    };
+
+    // x
+    Cube.moves.push(new Cube().move("R M' L'").toJSON());
+
+    // y
+    Cube.moves.push(new Cube().move("U E' D'").toJSON());
+
+    // z
+    Cube.moves.push(new Cube().move("F S B'").toJSON());
+
+    // u
+    Cube.moves.push(new Cube().move("U E'").toJSON());
+
+    // r
+    Cube.moves.push(new Cube().move("R M'").toJSON());
+
+    // f
+    Cube.moves.push(new Cube().move("F S").toJSON());
+
+    // d
+    Cube.moves.push(new Cube().move("D E").toJSON());
+
+    // l
+    Cube.moves.push(new Cube().move("L M").toJSON());
+
+    // b
+    Cube.moves.push(new Cube().move("B S'").toJSON());
+
+    return Cube;
+
+  }).call(this);
+
+  //# Globals
+  if (typeof module !== "undefined" && module !== null) {
+    module.exports = Cube;
+  } else {
+    this.Cube = Cube;
+  }
+
+}).call(this);
+
+(function() {
+  var B, BL, BR, Cnk, Cube, D, DB, DBL, DF, DFR, DL, DLF, DR, DRB, F, FL, FR, Include, L, N_FLIP, N_FRtoBR, N_PARITY, N_SLICE1, N_SLICE2, N_TWIST, N_UBtoDF, N_URFtoDLF, N_URtoDF, N_URtoUL, R, U, UB, UBR, UF, UFL, UL, ULB, UR, URF, allMoves1, allMoves2, computeMoveTable, computePruningTable, faceNames, faceNums, factorial, key, max, mergeURtoDF, moveTableParams, nextMoves1, nextMoves2, permutationIndex, pruning, pruningTableParams, rotateLeft, rotateRight, value,
+    indexOf = [].indexOf;
+
+  Cube = this.Cube || require('./cube');
+
+  // Centers
+  [U, R, F, D, L, B] = [0, 1, 2, 3, 4, 5];
+
+  // Corners
+  [URF, UFL, ULB, UBR, DFR, DLF, DBL, DRB] = [0, 1, 2, 3, 4, 5, 6, 7];
+
+  // Edges
+  [UR, UF, UL, UB, DR, DF, DL, DB, FR, FL, BL, BR] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+
+  //# Helpers
+
+  // n choose k, i.e. the binomial coeffiecient
+  Cnk = function(n, k) {
+    var i, j, s;
+    if (n < k) {
+      return 0;
+    }
+    if (k > n / 2) {
+      k = n - k;
+    }
+    s = 1;
+    i = n;
+    j = 1;
+    while (i !== n - k) {
+      s *= i;
+      s /= j;
+      i--;
+      j++;
+    }
+    return s;
+  };
+
+  // n!
+  factorial = function(n) {
+    var f, i, m, ref;
+    f = 1;
+    for (i = m = 2, ref = n; (2 <= ref ? m <= ref : m >= ref); i = 2 <= ref ? ++m : --m) {
+      f *= i;
+    }
+    return f;
+  };
+
+  // Maximum of two values
+  max = function(a, b) {
+    if (a > b) {
+      return a;
+    } else {
+      return b;
+    }
+  };
+
+  // Rotate elements between l and r left by one place
+  rotateLeft = function(array, l, r) {
+    var i, m, ref, ref1, tmp;
+    tmp = array[l];
+    for (i = m = ref = l, ref1 = r - 1; (ref <= ref1 ? m <= ref1 : m >= ref1); i = ref <= ref1 ? ++m : --m) {
+      array[i] = array[i + 1];
+    }
+    return array[r] = tmp;
+  };
+
+  // Rotate elements between l and r right by one place
+  rotateRight = function(array, l, r) {
+    var i, m, ref, ref1, tmp;
+    tmp = array[r];
+    for (i = m = ref = r, ref1 = l + 1; (ref <= ref1 ? m <= ref1 : m >= ref1); i = ref <= ref1 ? ++m : --m) {
+      array[i] = array[i - 1];
+    }
+    return array[l] = tmp;
+  };
+
+  // Generate a function that computes permutation indices.
+
+  // The permutation index actually encodes two indices: Combination,
+  // i.e. positions of the cubies start..end (A) and their respective
+  // permutation (B). The maximum value for B is
+
+  //   maxB = (end - start + 1)!
+
+  // and the index is A * maxB + B
+  permutationIndex = function(context, start, end, fromEnd = false) {
+    var i, maxAll, maxB, maxOur, our, permName;
+    maxOur = end - start;
+    maxB = factorial(maxOur + 1);
+    if (context === 'corners') {
+      maxAll = 7;
+      permName = 'cp';
+    } else {
+      maxAll = 11;
+      permName = 'ep';
+    }
+    our = (function() {
+      var m, ref, results;
+      results = [];
+      for (i = m = 0, ref = maxOur; (0 <= ref ? m <= ref : m >= ref); i = 0 <= ref ? ++m : --m) {
+        results.push(0);
+      }
+      return results;
+    })();
+    return function(index) {
+      var a, b, c, j, k, m, o, p, perm, q, ref, ref1, ref10, ref2, ref3, ref4, ref5, ref6, ref7, ref8, ref9, t, u, w, x, y, z;
+      if (index != null) {
+        for (i = m = 0, ref = maxOur; (0 <= ref ? m <= ref : m >= ref); i = 0 <= ref ? ++m : --m) {
+          // Reset our to [start..end]
+          our[i] = i + start;
+        }
+        b = index % maxB; // permutation
+        a = index / maxB | 0; // combination
+        
+        // Invalidate all edges
+        perm = this[permName];
+        for (i = o = 0, ref1 = maxAll; (0 <= ref1 ? o <= ref1 : o >= ref1); i = 0 <= ref1 ? ++o : --o) {
+          perm[i] = -1;
+        }
+// Generate permutation from index b
+        for (j = p = 1, ref2 = maxOur; (1 <= ref2 ? p <= ref2 : p >= ref2); j = 1 <= ref2 ? ++p : --p) {
+          k = b % (j + 1);
+          b = b / (j + 1) | 0;
+          // TODO: Implement rotateRightBy(our, 0, j, k)
+          while (k > 0) {
+            rotateRight(our, 0, j);
+            k--;
+          }
+        }
+        // Generate combination and set our edges
+        x = maxOur;
+        if (fromEnd) {
+          for (j = q = 0, ref3 = maxAll; (0 <= ref3 ? q <= ref3 : q >= ref3); j = 0 <= ref3 ? ++q : --q) {
+            c = Cnk(maxAll - j, x + 1);
+            if (a - c >= 0) {
+              perm[j] = our[maxOur - x];
+              a -= c;
+              x--;
+            }
+          }
+        } else {
+          for (j = t = ref4 = maxAll; (ref4 <= 0 ? t <= 0 : t >= 0); j = ref4 <= 0 ? ++t : --t) {
+            c = Cnk(j, x + 1);
+            if (a - c >= 0) {
+              perm[j] = our[x];
+              a -= c;
+              x--;
+            }
+          }
+        }
+        return this;
+      } else {
+        perm = this[permName];
+        for (i = u = 0, ref5 = maxOur; (0 <= ref5 ? u <= ref5 : u >= ref5); i = 0 <= ref5 ? ++u : --u) {
+          our[i] = -1;
+        }
+        a = b = x = 0;
+        // Compute the index a < ((maxAll + 1) choose (maxOur + 1)) and
+        // the permutation
+        if (fromEnd) {
+          for (j = w = ref6 = maxAll; (ref6 <= 0 ? w <= 0 : w >= 0); j = ref6 <= 0 ? ++w : --w) {
+            if ((start <= (ref7 = perm[j]) && ref7 <= end)) {
+              a += Cnk(maxAll - j, x + 1);
+              our[maxOur - x] = perm[j];
+              x++;
+            }
+          }
+        } else {
+          for (j = y = 0, ref8 = maxAll; (0 <= ref8 ? y <= ref8 : y >= ref8); j = 0 <= ref8 ? ++y : --y) {
+            if ((start <= (ref9 = perm[j]) && ref9 <= end)) {
+              a += Cnk(j, x + 1);
+              our[x] = perm[j];
+              x++;
+            }
+          }
+        }
+// Compute the index b < (maxOur + 1)! for the permutation
+        for (j = z = ref10 = maxOur; (ref10 <= 0 ? z <= 0 : z >= 0); j = ref10 <= 0 ? ++z : --z) {
+          k = 0;
+          while (our[j] !== start + j) {
+            rotateLeft(our, 0, j);
+            k++;
+          }
+          b = (j + 1) * b + k;
+        }
+        return a * maxB + b;
+      }
+    };
+  };
+
+  Include = {
+    // The twist of the 8 corners, 0 <= twist < 3^7. The orientation of
+    // the DRB corner is fully determined by the orientation of the other
+    // corners.
+    twist: function(twist) {
+      var i, m, o, ori, parity, v;
+      if (twist != null) {
+        parity = 0;
+        for (i = m = 6; m >= 0; i = --m) {
+          ori = twist % 3;
+          twist = (twist / 3) | 0;
+          this.co[i] = ori;
+          parity += ori;
+        }
+        this.co[7] = (3 - parity % 3) % 3;
+        return this;
+      } else {
+        v = 0;
+        for (i = o = 0; o <= 6; i = ++o) {
+          v = 3 * v + this.co[i];
+        }
+        return v;
+      }
+    },
+    // The flip of the 12 edges, 0 <= flip < 2^11. The orientation of the
+    // BR edge is fully determined by the orientation of the other edges.
+    flip: function(flip) {
+      var i, m, o, ori, parity, v;
+      if (flip != null) {
+        parity = 0;
+        for (i = m = 10; m >= 0; i = --m) {
+          ori = flip % 2;
+          flip = flip / 2 | 0;
+          this.eo[i] = ori;
+          parity += ori;
+        }
+        this.eo[11] = (2 - parity % 2) % 2;
+        return this;
+      } else {
+        v = 0;
+        for (i = o = 0; o <= 10; i = ++o) {
+          v = 2 * v + this.eo[i];
+        }
+        return v;
+      }
+    },
+    // Parity of the corner permutation
+    cornerParity: function() {
+      var i, j, m, o, ref, ref1, ref2, ref3, s;
+      s = 0;
+      for (i = m = ref = DRB, ref1 = URF + 1; (ref <= ref1 ? m <= ref1 : m >= ref1); i = ref <= ref1 ? ++m : --m) {
+        for (j = o = ref2 = i - 1, ref3 = URF; (ref2 <= ref3 ? o <= ref3 : o >= ref3); j = ref2 <= ref3 ? ++o : --o) {
+          if (this.cp[j] > this.cp[i]) {
+            s++;
+          }
+        }
+      }
+      return s % 2;
+    },
+    // Parity of the edges permutation. Parity of corners and edges are
+    // the same if the cube is solvable.
+    edgeParity: function() {
+      var i, j, m, o, ref, ref1, ref2, ref3, s;
+      s = 0;
+      for (i = m = ref = BR, ref1 = UR + 1; (ref <= ref1 ? m <= ref1 : m >= ref1); i = ref <= ref1 ? ++m : --m) {
+        for (j = o = ref2 = i - 1, ref3 = UR; (ref2 <= ref3 ? o <= ref3 : o >= ref3); j = ref2 <= ref3 ? ++o : --o) {
+          if (this.ep[j] > this.ep[i]) {
+            s++;
+          }
+        }
+      }
+      return s % 2;
+    },
+    // Permutation of the six corners URF, UFL, ULB, UBR, DFR, DLF
+    URFtoDLF: permutationIndex('corners', URF, DLF),
+    // Permutation of the three edges UR, UF, UL
+    URtoUL: permutationIndex('edges', UR, UL),
+    // Permutation of the three edges UB, DR, DF
+    UBtoDF: permutationIndex('edges', UB, DF),
+    // Permutation of the six edges UR, UF, UL, UB, DR, DF
+    URtoDF: permutationIndex('edges', UR, DF),
+    // Permutation of the equator slice edges FR, FL, BL and BR
+    FRtoBR: permutationIndex('edges', FR, BR, true)
+  };
+
+  for (key in Include) {
+    value = Include[key];
+    Cube.prototype[key] = value;
+  }
+
+  computeMoveTable = function(context, coord, size) {
+    var apply, cube, i, inner, j, k, m, move, o, p, ref, results;
+    // Loop through all valid values for the coordinate, setting cube's
+    // state in each iteration. Then apply each of the 18 moves to the
+    // cube, and compute the resulting coordinate.
+    apply = context === 'corners' ? 'cornerMultiply' : 'edgeMultiply';
+    cube = new Cube;
+    results = [];
+    for (i = m = 0, ref = size - 1; (0 <= ref ? m <= ref : m >= ref); i = 0 <= ref ? ++m : --m) {
+      cube[coord](i);
+      inner = [];
+      for (j = o = 0; o <= 5; j = ++o) {
+        move = Cube.moves[j];
+        for (k = p = 0; p <= 2; k = ++p) {
+          cube[apply](move);
+          inner.push(cube[coord]());
+        }
+        // 4th face turn restores the cube
+        cube[apply](move);
+      }
+      results.push(inner);
+    }
+    return results;
+  };
+
+  // Because we only have the phase 2 URtoDF coordinates, we need to
+  // merge the URtoUL and UBtoDF coordinates to URtoDF in the beginning
+  // of phase 2.
+  mergeURtoDF = (function() {
+    var a, b;
+    a = new Cube;
+    b = new Cube;
+    return function(URtoUL, UBtoDF) {
+      var i, m;
+      // Collisions can be found because unset are set to -1
+      a.URtoUL(URtoUL);
+      b.UBtoDF(UBtoDF);
+      for (i = m = 0; m <= 7; i = ++m) {
+        if (a.ep[i] !== -1) {
+          if (b.ep[i] !== -1) {
+            return -1; // collision
+          } else {
+            b.ep[i] = a.ep[i];
+          }
+        }
+      }
+      return b.URtoDF();
+    };
+  })();
+
+  N_TWIST = 2187; // 3^7 corner orientations
+
+  N_FLIP = 2048; // 2^11 possible edge flips
+
+  N_PARITY = 2; // 2 possible parities
+
+  N_FRtoBR = 11880; // 12!/(12-4)! permutations of FR..BR edges
+
+  N_SLICE1 = 495; // (12 choose 4) possible positions of FR..BR edges
+
+  N_SLICE2 = 24; // 4! permutations of FR..BR edges in phase 2
+
+  N_URFtoDLF = 20160; // 8!/(8-6)! permutations of URF..DLF corners
+
+  
+  // The URtoDF move table is only computed for phase 2 because the full
+  // table would have >650000 entries
+  N_URtoDF = 20160; // 8!/(8-6)! permutation of UR..DF edges in phase 2
+
+  N_URtoUL = 1320; // 12!/(12-3)! permutations of UR..UL edges
+
+  N_UBtoDF = 1320; // 12!/(12-3)! permutations of UB..DF edges
+
+  
+  // The move table for parity is so small that it's included here
+  Cube.moveTables = {
+    parity: [[1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1, 1, 0, 1], [0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]],
+    twist: null,
+    flip: null,
+    FRtoBR: null,
+    URFtoDLF: null,
+    URtoDF: null,
+    URtoUL: null,
+    UBtoDF: null,
+    mergeURtoDF: null
+  };
+
+  // Other move tables are computed on the fly
+  moveTableParams = {
+    // name: [scope, size]
+    twist: ['corners', N_TWIST],
+    flip: ['edges', N_FLIP],
+    FRtoBR: ['edges', N_FRtoBR],
+    URFtoDLF: ['corners', N_URFtoDLF],
+    URtoDF: ['edges', N_URtoDF],
+    URtoUL: ['edges', N_URtoUL],
+    UBtoDF: ['edges', N_UBtoDF],
+    mergeURtoDF: []
+  };
+
+  Cube.computeMoveTables = function(...tables) {
+    var len, m, name, scope, size, tableName;
+    if (tables.length === 0) {
+      tables = (function() {
+        var results;
+        results = [];
+        for (name in moveTableParams) {
+          results.push(name);
+        }
+        return results;
+      })();
+    }
+    for (m = 0, len = tables.length; m < len; m++) {
+      tableName = tables[m];
+      if (this.moveTables[tableName] !== null) {
+        // Already computed
+        continue;
+      }
+      if (tableName === 'mergeURtoDF') {
+        this.moveTables.mergeURtoDF = (function() {
+          var UBtoDF, URtoUL, o, results;
+          results = [];
+          for (URtoUL = o = 0; o <= 335; URtoUL = ++o) {
+            results.push((function() {
+              var p, results1;
+              results1 = [];
+              for (UBtoDF = p = 0; p <= 335; UBtoDF = ++p) {
+                results1.push(mergeURtoDF(URtoUL, UBtoDF));
+              }
+              return results1;
+            })());
+          }
+          return results;
+        })();
+      } else {
+        [scope, size] = moveTableParams[tableName];
+        this.moveTables[tableName] = computeMoveTable(scope, tableName, size);
+      }
+    }
+    return this;
+  };
+
+  // Phase 1: All moves are valid
+  allMoves1 = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17];
+
+  // The list of next valid phase 1 moves when the given face was turned
+  // in the last move
+  nextMoves1 = (function() {
+    var face, lastFace, m, next, o, p, power, results;
+    results = [];
+    for (lastFace = m = 0; m <= 5; lastFace = ++m) {
+      next = [];
+// Don't allow commuting moves, e.g. U U'. Also make sure that
+// opposite faces are always moved in the same order, i.e. allow
+// U D but no D U. This avoids sequences like U D U'.
+      for (face = o = 0; o <= 5; face = ++o) {
+        if (face !== lastFace && face !== lastFace - 3) {
+// single, double or inverse move
+          for (power = p = 0; p <= 2; power = ++p) {
+            next.push(face * 3 + power);
+          }
+        }
+      }
+      results.push(next);
+    }
+    return results;
+  })();
+
+  // Phase 2: Double moves of all faces plus quarter moves of U and D
+  allMoves2 = [0, 1, 2, 4, 7, 9, 10, 11, 13, 16];
+
+  nextMoves2 = (function() {
+    var face, lastFace, len, m, next, o, p, power, powers, results;
+    results = [];
+    for (lastFace = m = 0; m <= 5; lastFace = ++m) {
+      next = [];
+      for (face = o = 0; o <= 5; face = ++o) {
+        if (!(face !== lastFace && face !== lastFace - 3)) {
+          continue;
+        }
+        // Allow all moves of U and D and double moves of others
+        powers = face === 0 || face === 3 ? [0, 1, 2] : [1];
+        for (p = 0, len = powers.length; p < len; p++) {
+          power = powers[p];
+          next.push(face * 3 + power);
+        }
+      }
+      results.push(next);
+    }
+    return results;
+  })();
+
+  // 8 values are encoded in one number
+  pruning = function(table, index, value) {
+    var pos, shift, slot;
+    pos = index % 8;
+    slot = index >> 3;
+    shift = pos << 2;
+    if (value != null) {
+      // Set
+      table[slot] &= ~(0xF << shift);
+      table[slot] |= value << shift;
+      return value;
+    } else {
+      // Get
+      return (table[slot] & (0xF << shift)) >>> shift;
+    }
+  };
+
+  computePruningTable = function(phase, size, currentCoords, nextIndex) {
+    var current, depth, done, index, len, m, move, moves, next, o, ref, table, x;
+    // Initialize all values to 0xF
+    table = (function() {
+      var m, ref, results;
+      results = [];
+      for (x = m = 0, ref = Math.ceil(size / 8) - 1; (0 <= ref ? m <= ref : m >= ref); x = 0 <= ref ? ++m : --m) {
+        results.push(0xFFFFFFFF);
+      }
+      return results;
+    })();
+    if (phase === 1) {
+      moves = allMoves1;
+    } else {
+      moves = allMoves2;
+    }
+    depth = 0;
+    pruning(table, 0, depth);
+    done = 1;
+    // In each iteration, take each state found in the previous depth and
+    // compute the next state. Stop when all states have been assigned a
+    // depth.
+    while (done !== size) {
+      for (index = m = 0, ref = size - 1; (0 <= ref ? m <= ref : m >= ref); index = 0 <= ref ? ++m : --m) {
+        if (!(pruning(table, index) === depth)) {
+          continue;
+        }
+        current = currentCoords(index);
+        for (o = 0, len = moves.length; o < len; o++) {
+          move = moves[o];
+          next = nextIndex(current, move);
+          if (pruning(table, next) === 0xF) {
+            pruning(table, next, depth + 1);
+            done++;
+          }
+        }
+      }
+      depth++;
+    }
+    return table;
+  };
+
+  Cube.pruningTables = {
+    sliceTwist: null,
+    sliceFlip: null,
+    sliceURFtoDLFParity: null,
+    sliceURtoDFParity: null
+  };
+
+  pruningTableParams = {
+    // name: [phase, size, currentCoords, nextIndex]
+    sliceTwist: [
+      1,
+      N_SLICE1 * N_TWIST,
+      function(index) {
+        return [index % N_SLICE1,
+      index / N_SLICE1 | 0];
+      },
+      function(current,
+      move) {
+        var newSlice,
+      newTwist,
+      slice,
+      twist;
+        [slice,
+      twist] = current;
+        newSlice = Cube.moveTables.FRtoBR[slice * 24][move] / 24 | 0;
+        newTwist = Cube.moveTables.twist[twist][move];
+        return newTwist * N_SLICE1 + newSlice;
+      }
+    ],
+    sliceFlip: [
+      1,
+      N_SLICE1 * N_FLIP,
+      function(index) {
+        return [index % N_SLICE1,
+      index / N_SLICE1 | 0];
+      },
+      function(current,
+      move) {
+        var flip,
+      newFlip,
+      newSlice,
+      slice;
+        [slice,
+      flip] = current;
+        newSlice = Cube.moveTables.FRtoBR[slice * 24][move] / 24 | 0;
+        newFlip = Cube.moveTables.flip[flip][move];
+        return newFlip * N_SLICE1 + newSlice;
+      }
+    ],
+    sliceURFtoDLFParity: [
+      2,
+      N_SLICE2 * N_URFtoDLF * N_PARITY,
+      function(index) {
+        return [index % 2,
+      (index / 2 | 0) % N_SLICE2,
+      (index / 2 | 0) / N_SLICE2 | 0];
+      },
+      function(current,
+      move) {
+        var URFtoDLF,
+      newParity,
+      newSlice,
+      newURFtoDLF,
+      parity,
+      slice;
+        [parity,
+      slice,
+      URFtoDLF] = current;
+        newParity = Cube.moveTables.parity[parity][move];
+        newSlice = Cube.moveTables.FRtoBR[slice][move];
+        newURFtoDLF = Cube.moveTables.URFtoDLF[URFtoDLF][move];
+        return (newURFtoDLF * N_SLICE2 + newSlice) * 2 + newParity;
+      }
+    ],
+    sliceURtoDFParity: [
+      2,
+      N_SLICE2 * N_URtoDF * N_PARITY,
+      function(index) {
+        return [index % 2,
+      (index / 2 | 0) % N_SLICE2,
+      (index / 2 | 0) / N_SLICE2 | 0];
+      },
+      function(current,
+      move) {
+        var URtoDF,
+      newParity,
+      newSlice,
+      newURtoDF,
+      parity,
+      slice;
+        [parity,
+      slice,
+      URtoDF] = current;
+        newParity = Cube.moveTables.parity[parity][move];
+        newSlice = Cube.moveTables.FRtoBR[slice][move];
+        newURtoDF = Cube.moveTables.URtoDF[URtoDF][move];
+        return (newURtoDF * N_SLICE2 + newSlice) * 2 + newParity;
+      }
+    ]
+  };
+
+  Cube.computePruningTables = function(...tables) {
+    var len, m, name, params, tableName;
+    if (tables.length === 0) {
+      tables = (function() {
+        var results;
+        results = [];
+        for (name in pruningTableParams) {
+          results.push(name);
+        }
+        return results;
+      })();
+    }
+    for (m = 0, len = tables.length; m < len; m++) {
+      tableName = tables[m];
+      if (this.pruningTables[tableName] !== null) {
+        // Already computed
+        continue;
+      }
+      params = pruningTableParams[tableName];
+      this.pruningTables[tableName] = computePruningTable(...params);
+    }
+    return this;
+  };
+
+  Cube.initSolver = function() {
+    Cube.computeMoveTables();
+    return Cube.computePruningTables();
+  };
+
+  Cube.prototype.solveUpright = function(maxDepth = 22) {
+    var State, freeStates, moveNames, phase1, phase1search, phase2, phase2search, solution, state, x;
+    // Names for all moves, i.e. U, U2, U', F, F2, ...
+    moveNames = (function() {
+      var face, faceName, m, o, power, powerName, result;
+      faceName = ['U', 'R', 'F', 'D', 'L', 'B'];
+      powerName = ['', '2', "'"];
+      result = [];
+      for (face = m = 0; m <= 5; face = ++m) {
+        for (power = o = 0; o <= 2; power = ++o) {
+          result.push(faceName[face] + powerName[power]);
+        }
+      }
+      return result;
+    })();
+    State = class State {
+      constructor(cube) {
+        this.parent = null;
+        this.lastMove = null;
+        this.depth = 0;
+        if (cube) {
+          this.init(cube);
+        }
+      }
+
+      init(cube) {
+        // Phase 1 coordinates
+        this.flip = cube.flip();
+        this.twist = cube.twist();
+        this.slice = cube.FRtoBR() / N_SLICE2 | 0;
+        // Phase 2 coordinates
+        this.parity = cube.cornerParity();
+        this.URFtoDLF = cube.URFtoDLF();
+        this.FRtoBR = cube.FRtoBR();
+        // These are later merged to URtoDF when phase 2 begins
+        this.URtoUL = cube.URtoUL();
+        this.UBtoDF = cube.UBtoDF();
+        return this;
+      }
+
+      solution() {
+        if (this.parent) {
+          return this.parent.solution() + moveNames[this.lastMove] + ' ';
+        } else {
+          return '';
+        }
+      }
+
+      //# Helpers
+      move(table, index, move) {
+        return Cube.moveTables[table][index][move];
+      }
+
+      pruning(table, index) {
+        return pruning(Cube.pruningTables[table], index);
+      }
+
+      //# Phase 1
+
+      // Return the next valid phase 1 moves for this state
+      moves1() {
+        if (this.lastMove !== null) {
+          return nextMoves1[this.lastMove / 3 | 0];
+        } else {
+          return allMoves1;
+        }
+      }
+
+      // Compute the minimum number of moves to the end of phase 1
+      minDist1() {
+        var d1, d2;
+        // The maximum number of moves to the end of phase 1 wrt. the
+        // combination flip and slice coordinates only
+        d1 = this.pruning('sliceFlip', N_SLICE1 * this.flip + this.slice);
+        // The combination of twist and slice coordinates
+        d2 = this.pruning('sliceTwist', N_SLICE1 * this.twist + this.slice);
+        // The true minimal distance is the maximum of these two
+        return max(d1, d2);
+      }
+
+      // Compute the next phase 1 state for the given move
+      next1(move) {
+        var next;
+        next = freeStates.pop();
+        next.parent = this;
+        next.lastMove = move;
+        next.depth = this.depth + 1;
+        next.flip = this.move('flip', this.flip, move);
+        next.twist = this.move('twist', this.twist, move);
+        next.slice = this.move('FRtoBR', this.slice * 24, move) / 24 | 0;
+        return next;
+      }
+
+      //# Phase 2
+
+      // Return the next valid phase 2 moves for this state
+      moves2() {
+        if (this.lastMove !== null) {
+          return nextMoves2[this.lastMove / 3 | 0];
+        } else {
+          return allMoves2;
+        }
+      }
+
+      // Compute the minimum number of moves to the solved cube
+      minDist2() {
+        var d1, d2, index1, index2;
+        index1 = (N_SLICE2 * this.URtoDF + this.FRtoBR) * N_PARITY + this.parity;
+        d1 = this.pruning('sliceURtoDFParity', index1);
+        index2 = (N_SLICE2 * this.URFtoDLF + this.FRtoBR) * N_PARITY + this.parity;
+        d2 = this.pruning('sliceURFtoDLFParity', index2);
+        return max(d1, d2);
+      }
+
+      // Initialize phase 2 coordinates
+      init2(top = true) {
+        if (this.parent === null) {
+          return;
+        }
+        // For other states, the phase 2 state is computed based on
+        // parent's state.
+        // Already assigned for the initial state
+        this.parent.init2(false);
+        this.URFtoDLF = this.move('URFtoDLF', this.parent.URFtoDLF, this.lastMove);
+        this.FRtoBR = this.move('FRtoBR', this.parent.FRtoBR, this.lastMove);
+        this.parity = this.move('parity', this.parent.parity, this.lastMove);
+        this.URtoUL = this.move('URtoUL', this.parent.URtoUL, this.lastMove);
+        this.UBtoDF = this.move('UBtoDF', this.parent.UBtoDF, this.lastMove);
+        if (top) {
+          // This is the initial phase 2 state. Get the URtoDF coordinate
+          // by merging URtoUL and UBtoDF
+          return this.URtoDF = this.move('mergeURtoDF', this.URtoUL, this.UBtoDF);
+        }
+      }
+
+      // Compute the next phase 2 state for the given move
+      next2(move) {
+        var next;
+        next = freeStates.pop();
+        next.parent = this;
+        next.lastMove = move;
+        next.depth = this.depth + 1;
+        next.URFtoDLF = this.move('URFtoDLF', this.URFtoDLF, move);
+        next.FRtoBR = this.move('FRtoBR', this.FRtoBR, move);
+        next.parity = this.move('parity', this.parity, move);
+        next.URtoDF = this.move('URtoDF', this.URtoDF, move);
+        return next;
+      }
+
+    };
+    solution = null;
+    phase1search = function(state) {
+      var depth, m, ref, results;
+      depth = 0;
+      results = [];
+      for (depth = m = 1, ref = maxDepth; (1 <= ref ? m <= ref : m >= ref); depth = 1 <= ref ? ++m : --m) {
+        phase1(state, depth);
+        if (solution !== null) {
+          break;
+        }
+        results.push(depth++);
+      }
+      return results;
+    };
+    phase1 = function(state, depth) {
+      var len, m, move, next, ref, ref1, results;
+      if (depth === 0) {
+        if (state.minDist1() === 0) {
+          // Make sure we don't start phase 2 with a phase 2 move as the
+          // last move in phase 1, because phase 2 would then repeat the
+          // same move.
+          if (state.lastMove === null || (ref = state.lastMove, indexOf.call(allMoves2, ref) < 0)) {
+            return phase2search(state);
+          }
+        }
+      } else if (depth > 0) {
+        if (state.minDist1() <= depth) {
+          ref1 = state.moves1();
+          results = [];
+          for (m = 0, len = ref1.length; m < len; m++) {
+            move = ref1[m];
+            next = state.next1(move);
+            phase1(next, depth - 1);
+            freeStates.push(next);
+            if (solution !== null) {
+              break;
+            } else {
+              results.push(void 0);
+            }
+          }
+          return results;
+        }
+      }
+    };
+    phase2search = function(state) {
+      var depth, m, ref, results;
+      // Initialize phase 2 coordinates
+      state.init2();
+      results = [];
+      for (depth = m = 1, ref = maxDepth - state.depth; (1 <= ref ? m <= ref : m >= ref); depth = 1 <= ref ? ++m : --m) {
+        phase2(state, depth);
+        if (solution !== null) {
+          break;
+        }
+        results.push(depth++);
+      }
+      return results;
+    };
+    phase2 = function(state, depth) {
+      var len, m, move, next, ref, results;
+      if (depth === 0) {
+        if (state.minDist2() === 0) {
+          return solution = state.solution();
+        }
+      } else if (depth > 0) {
+        if (state.minDist2() <= depth) {
+          ref = state.moves2();
+          results = [];
+          for (m = 0, len = ref.length; m < len; m++) {
+            move = ref[m];
+            next = state.next2(move);
+            phase2(next, depth - 1);
+            freeStates.push(next);
+            if (solution !== null) {
+              break;
+            } else {
+              results.push(void 0);
+            }
+          }
+          return results;
+        }
+      }
+    };
+    freeStates = (function() {
+      var m, ref, results;
+      results = [];
+      for (x = m = 0, ref = maxDepth + 1; (0 <= ref ? m <= ref : m >= ref); x = 0 <= ref ? ++m : --m) {
+        results.push(new State);
+      }
+      return results;
+    })();
+    state = freeStates.pop().init(this);
+    phase1search(state);
+    freeStates.push(state);
+    // Trim the trailing space
+    if (solution.length > 0) {
+      solution = solution.substring(0, solution.length - 1);
+    }
+    return solution;
+  };
+
+  faceNums = {
+    U: 0,
+    R: 1,
+    F: 2,
+    D: 3,
+    L: 4,
+    B: 5
+  };
+
+  faceNames = {
+    0: 'U',
+    1: 'R',
+    2: 'F',
+    3: 'D',
+    4: 'L',
+    5: 'B'
+  };
+
+  Cube.prototype.solve = function(maxDepth = 22) {
+    var clone, len, m, move, ref, rotation, solution, upright, uprightSolution;
+    clone = this.clone();
+    upright = clone.upright();
+    clone.move(upright);
+    rotation = new Cube().move(upright).center;
+    uprightSolution = clone.solveUpright(maxDepth);
+    solution = [];
+    ref = uprightSolution.split(' ');
+    for (m = 0, len = ref.length; m < len; m++) {
+      move = ref[m];
+      solution.push(faceNames[rotation[faceNums[move[0]]]]);
+      if (move.length > 1) {
+        solution[solution.length - 1] += move[1];
+      }
+    }
+    return solution.join(' ');
+  };
+
+  Cube.scramble = function() {
+    return Cube.inverse(Cube.random().solve());
+  };
+
+}).call(this);
 </script>
 </body></html>
