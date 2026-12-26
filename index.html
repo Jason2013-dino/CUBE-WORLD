@@ -6,11 +6,42 @@
 #page-solver .layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px}#page-solver .card{border:1px solid var(--line);border-radius:20px;background:linear-gradient(145deg,#142034,#101a29);padding:18px;min-width:0;box-shadow:0 14px 40px #0002}#page-solver h2{font-size:17px;margin:0 0 12px}#page-solver .stage{position:relative;min-width:0;border:1px solid #263d58;background:radial-gradient(ellipse at center,#1b3048,#091321 75%);border-radius:15px;overflow:hidden}#page-solver canvas{display:block;width:100%;height:clamp(280px,45vw,440px);touch-action:none;cursor:grab;outline:none}#page-solver canvas:active{cursor:grabbing}#page-solver canvas:focus-visible{outline:2px solid var(--cyan)}#page-solver .stage-label{position:absolute;top:12px;left:12px;color:var(--muted);font-size:12px;pointer-events:none}#page-solver .cube-tools,#page-solver .toolbar,#page-solver .palette,#page-solver .counts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}#page-solver .cube-tools{justify-content:center;margin:10px 0}#page-solver .palette{margin:10px 0}#page-solver .color{width:40px;height:40px;border:2px solid #ffffff16;border-radius:10px;cursor:pointer}#page-solver .color[aria-pressed=true]{outline:3px solid var(--cyan);outline-offset:3px}#page-solver .counts{font-size:12px;margin-bottom:14px}#page-solver .count{border:1px solid var(--line);border-radius:8px;padding:3px 8px;color:var(--muted)}#page-solver .count.ok{color:var(--green)}#page-solver .dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}#page-solver .btn,#page-solver select{font:inherit;color:var(--text);border:1px solid #344b67;border-radius:10px;background:#1b2a40;padding:9px 12px;cursor:pointer}#page-solver .btn.primary{color:#05131f;border:0;background:linear-gradient(100deg,#00d9ff,#0ca9d7);font-weight:850}#page-solver .btn:hover:not(:disabled){filter:brightness(1.15)}#page-solver .btn:disabled,#page-solver select:disabled{opacity:.38;cursor:not-allowed}#page-solver .btn:focus-visible,#page-solver select:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}#page-solver .solve{width:100%;margin:14px 0 4px}#page-solver .notice{background:#0a1423;border:1px solid #263d58;padding:12px;border-radius:11px;color:#b4c5dc;min-height:55px;overflow-wrap:anywhere}#page-solver .notice.error{color:#ff96a6;border-color:#864150}#page-solver .notice.good{color:var(--green);border-color:#285e51}#page-solver .move-list{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0 16px;min-height:70px;background:#0b1422;border-radius:12px;padding:10px}#page-solver .move{font:600 16px ui-monospace,monospace;border:1px solid #26364d;border-radius:6px;padding:4px 8px;color:#a8b8ce}#page-solver .move.done{color:#86b6a8;border-color:#263c39}#page-solver .move.active{background:#00d9ff;color:#05131f;box-shadow:0 0 15px #00d9ff33}#page-solver .muted{color:var(--muted);font-size:12px}#page-solver .current{font:800 46px/1.2 ui-monospace,monospace;color:var(--cyan);margin:18px 0 8px}#page-solver .progress{height:7px;border-radius:10px;background:#26364d;overflow:hidden;margin:7px 0 16px}#page-solver .progress i{display:block;width:0%;height:100%;background:linear-gradient(90deg,var(--cyan),var(--purple))}#page-solver .divider{margin:18px 0;border-top:1px solid var(--line)}#page-solver .test-note{margin:14px 0 0;line-height:1.6}#page-solver .toolbar .btn{flex:0 1 auto}#page-solver .speed{display:flex;align-items:center;gap:9px;margin-top:14px}#page-solver .speed select{min-width:100px}
 #page-solver .solver-intro{color:var(--muted);margin:0 0 16px;font-size:13px} #page-solver .card{padding:18px} #page-solver .color[aria-pressed=true]{outline-offset:2px} #page-solver .notice{margin:0} #page-solver .muted{line-height:1.65} #page-solver .stage-label{z-index:1} #page-solver .move-list{overflow-wrap:anywhere} @media(max-width:900px){#page-solver .layout{grid-template-columns:1fr}} @media(max-width:600px){#page-solver .card{padding:12px} #page-solver canvas{height:320px}} @media(max-width:370px){#page-solver canvas{height:285px}}
 
+#page-solver .photo-panel{border:1px solid #2c5770;border-radius:13px;background:#0d1b2a;margin:0 0 14px;overflow:hidden}
+#page-solver .photo-panel summary{display:flex;align-items:center;gap:10px;padding:13px;cursor:pointer;list-style:none}#page-solver .photo-panel summary::-webkit-details-marker{display:none}
+#page-solver .photo-panel summary strong,#page-solver .photo-panel summary small{display:block}#page-solver .photo-panel summary strong{color:#dff8fc;font-size:15px}#page-solver .photo-panel summary small{color:var(--muted);font-size:12px}#page-solver .photo-symbol{width:33px;height:33px;display:grid;place-items:center;flex-shrink:0;background:#16465b;border-radius:10px;color:var(--cyan);font-size:22px}#page-solver .photo-chevron{margin-left:auto;font-size:22px;color:var(--cyan)}#page-solver .photo-panel[open] .photo-chevron{transform:rotate(180deg)}
+#page-solver .photo-body{border-top:1px solid #284354;padding:12px}#page-solver .photo-progress-line{display:flex;align-items:center;gap:10px;color:#82dce6;font-size:12px;margin:12px 0}#page-solver .photo-progress-line .progress{flex:1;margin:0}#page-solver .photo-faces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#page-solver .photo-face{padding:7px 5px;font-size:13px;white-space:nowrap}#page-solver .photo-face.applied{border-color:#227867;color:var(--green)}#page-solver .photo-face[aria-pressed=true]{background:#176075;border-color:#00d9ff;color:white;box-shadow:inset 0 0 0 1px #00d9ff55}
+#page-solver .photo-target{margin:10px 0;background:#0a1523;padding:10px;border-radius:9px;border:1px solid #26445b}#page-solver .photo-target strong{font-size:17px;color:#00d9ff}#page-solver .photo-target div{font-size:12px;color:#b6c7dc}
+#page-solver .photo-actions .btn{flex:1}#page-solver .photo-preview{margin:10px 0;border:1px solid #35546b;background:#07121c;border-radius:8px;overflow:hidden}#page-solver #ai-photoCanvas{display:block;width:100%;height:auto;max-height:none;cursor:crosshair;touch-action:none}#page-solver .photo-tools .btn{padding:7px 9px;font-size:12px}#page-solver .photo-apply{width:100%;margin:10px 0 0}
+#page-solver .photo-status{font-size:13px;color:var(--green);margin:10px 0;overflow-wrap:anywhere}#page-solver .photo-status.error{color:#ffca6d}
 </style></head><body><main><header><div class="logo" aria-hidden="true">✣</div><div><strong>CUBE WORLD</strong><small>2×2 · 3×3 · 4×4</small></div></header><h1>AI 魔方還原</h1>
 <section id="page-solver">
-<p class="solver-intro">同一顆魔方直接完成填色與解算，每 90° 使用相同動畫時間。</p>
+<p class="solver-intro">拍照辨識或手動填色，使用同一顆 3D 魔方完成還原。</p>
 <div class="layout">
 <section class="card"><h2>魔方顏色輸入</h2><label class="speed"><span>魔方階數</span><select id="ai-order"><option value="3" selected>三階 3×3</option><option value="2">二階 2×2</option><option value="4">四階 4×4</option></select></label>
+<details class="photo-panel" id="ai-photoPanel">
+<summary><span class="photo-symbol" aria-hidden="true">◎</span><span><strong>拍照／上傳辨識</strong><small>拍攝六面，自動填入 3D 魔方</small></span><span class="photo-chevron">⌄</span></summary>
+<div class="photo-body">
+<p class="muted">先固定前面 F 與上面 U 的方向，依照提示拍攝六張單面照片。只移動相機或整顆魔方，請勿轉動魔方的任何一層。</p>
+<div class="photo-progress-line"><strong id="ai-photoProgress">0 / 6 面已匯入</strong><div class="progress"><i id="ai-photoFill"></i></div></div>
+<div class="photo-faces" aria-label="選擇要拍攝的面">
+<button class="btn photo-face" id="ai-photoFaceF" type="button">F 前面</button><button class="btn photo-face" id="ai-photoFaceR" type="button">R 右面</button><button class="btn photo-face" id="ai-photoFaceB" type="button">B 後面</button><button class="btn photo-face" id="ai-photoFaceL" type="button">L 左面</button><button class="btn photo-face" id="ai-photoFaceU" type="button">U 上面</button><button class="btn photo-face" id="ai-photoFaceD" type="button">D 下面</button>
+</div>
+<div class="photo-target"><strong id="ai-photoFaceTitle">F · 前面</strong><div id="ai-photoOrientation">照片上緣朝 U（上面），右緣朝 R（右面）。</div></div>
+<div class="toolbar photo-actions">
+<button type="button" class="btn primary" id="ai-photoCaptureBtn">📷 拍照</button><button type="button" class="btn" id="ai-photoUploadBtn">↑ 上傳照片</button>
+<input id="ai-photoCapture" type="file" accept="image/*" capture="environment" hidden><input id="ai-photoUpload" type="file" accept="image/*" hidden>
+</div>
+<p class="muted">使用均勻光線、避免反光與陰影。一張照片只拍一面，讓完整貼紙方格填滿畫面。</p>
+<div id="ai-photoEditor" hidden>
+<div class="photo-preview"><canvas id="ai-photoCanvas" aria-label="照片辨識框線：拖曳四角對齊魔方外框"></canvas></div>
+<p class="muted">拖曳 1–4 角點對齊貼紙外框。圓點為辨識顏色，黃框代表可能有誤；若方向錯誤可旋轉照片。</p>
+<div class="toolbar photo-tools"><button type="button" class="btn" id="ai-photoAuto">自動定位</button><button type="button" class="btn" id="ai-photoReset">重設框線</button><button type="button" class="btn" id="ai-photoRotate">↻ 右轉 90°</button><button type="button" class="btn" id="ai-photoScan">重新辨識</button></div>
+<button type="button" class="btn primary photo-apply" id="ai-photoApply">確認並匯入這一面</button>
+</div>
+<p class="photo-status" id="ai-photoStatus" role="status" aria-live="polite">從前面 F 開始，依序拍攝六面。</p>
+<p class="muted">照片在裝置端處理，不會傳到伺服器；辨識結果可在 3D 魔方上手動修正。</p>
+</div></details>
 <div class="stage"><span class="stage-label" id="ai-stageLabel">點擊填色 · 拖曳旋轉</span><canvas id="ai-cube" tabindex="0" aria-label="可旋轉及填色的三階魔方"></canvas></div>
 <div class="cube-tools"><button class="btn" id="ai-viewReset">重設視角</button><button class="btn" id="ai-viewBack">看另一側</button><button class="btn" id="ai-zoomOut" aria-label="縮小">−</button><button class="btn" id="ai-zoomIn" aria-label="放大">+</button></div>
 <div class="muted">先選顏色，再點擊貼紙。拖曳可旋轉視角，包含背面及底面。</div>
@@ -158,9 +189,9 @@ $("moves").replaceChildren();if(!solution.length){let x=document.createElement("
 $("prev").disabled=!!job||playing||solving||index===0;$("next").disabled=!!job||playing||solving||index>=solution.length;
 $("play").disabled=solving||!solution.length||(playing&&!paused)||(!!job&&!paused);$("play").textContent=paused?"▶ 繼續":"▶ 播放";
 $("pause").disabled=solving||paused||(!job&&!playing);$("restart").disabled=solving||!initial;
-$("order").disabled=solving||!!job||playing;$("solve").disabled=solving||!!job||playing;$("sample").disabled=solving;$("solved").disabled=solving;$("clear").disabled=solving;
+$("order").disabled=solving||!!job||playing;$("solve").disabled=solving||!!job||playing;$("sample").disabled=solving;$("solved").disabled=solving;$("clear").disabled=solving;syncPhotoControls();
 }
-function setState(stickers,knownSolution=null){invalidate();pieces=makeCube(stickers);known=knownSolution;render()}
+function setState(stickers,knownSolution=null){invalidate();pieces=makeCube(stickers);known=knownSolution;resetPhotos();render()}
 const SAMPLE="R U F2 R2 U' L D B2 R' F U2 R2".split(" ");
 function loadSample(){const seq=cubeN===4?"R U 2R F2".split(" "):cubeN===2?"R U F2 R2 U' F R' U2 F' R2".split(" "):SAMPLE;let p=makeCube(fromDefault());seq.forEach(m=>apply(p,m));let s=getStickers(p);setState(s,cubeN===3?{input:s.join(""),moves:invert(seq)}:null);status("已載入合法亂序。先開始解算，完成後按「播放」測試完整動畫。")}
 function validateSolution(moves,input,external){const model=makeCube(getStickers(pieces));let out=[input];for(const m of moves){apply(model,m);out.push(facelets(getStickers(model)))}if(out.at(-1)!==solvedFacelets())throw Error("解算公式未能還原輸入狀態。");if(external&&JSON.stringify(out)!==JSON.stringify(external))throw Error("3D 幾何與解算器步驟不同，已停止。");return out}
@@ -423,14 +454,213 @@ function waitBetweenMoves(ts){if(!playing||paused||job)return;if(ts>=gapUntil){g
 function startPlay(){if(!solution.length||solving||playing)return;if(paused&&job){paused=false;playing=true;last=0;render();raf=requestAnimationFrame(tick);return}if(job)return;if(index===solution.length){pieces=makeCube(initial);index=0}playing=true;paused=false;status("正在播放還原動畫。","good");begin(1)}
 function pause(){if(!job&&!playing)return;paused=true;playing=false;last=0;gapUntil=0;cancelAnimationFrame(raf);render();status("已暫停，可從目前角度繼續。")}
 function restart(){cancelAnimationFrame(raf);gapUntil=0;job=null;last=0;paused=false;playing=false;if(!initial)return;pieces=makeCube(initial);index=0;render();startPlay()}
-function changeOrder(n){if(![2,3,4].includes(n))return;invalidate();cubeN=n;updateSlots();known=null;pieces=makeCube();yaw=-.62;pitch=.48;zoom=1;canvas.setAttribute("aria-label","可旋轉及填色的"+(n===2?"二":n===4?"四":"三")+"階魔方");$("order").value=String(n);$("notation").hidden=n!==4;render();status("已切換至"+(n===2?"二階 2×2":n===4?"四階 4×4":"三階 3×3")+"，請填入六面顏色，或載入亂序測試。")}
+function changeOrder(n){if(![2,3,4].includes(n))return;invalidate();cubeN=n;updateSlots();known=null;pieces=makeCube();yaw=-.62;pitch=.48;zoom=1;canvas.setAttribute("aria-label","可旋轉及填色的"+(n===2?"二":n===4?"四":"三")+"階魔方");$("order").value=String(n);$("notation").hidden=n!==4;resetPhotos();render();status("已切換至"+(n===2?"二階 2×2":n===4?"四階 4×4":"三階 3×3")+"，請填入六面顏色，或載入亂序測試。")}
+// Local photo recognition. One photograph per face, manually adjustable projective grid.
+const PHOTO_ORDER=["F","R","B","L","U","D"];
+const FACE_NAMES={F:"前面",R:"右面",B:"後面",L:"左面",U:"上面",D:"下面"};
+const FACE_EDGES={F:["U","R"],R:["U","B"],B:["U","L"],L:["U","F"],U:["B","R"],D:["F","R"]};
+let photoFace="F",photoRecords={},photoApplied=new Set(),photoGeneration=0,photoLoading=false,photoDrag=null;
+const photoCanvas=$("photoCanvas"), photoCtx=photoCanvas.getContext("2d");
+const photoClamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+function rgbHsv(r,g,b){
+ r/=255;g/=255;b/=255;const v=Math.max(r,g,b),lo=Math.min(r,g,b),d=v-lo;let h=0;
+ if(d){h=v===r?((g-b)/d+6)%6:v===g?(b-r)/d+2:(r-g)/d+4;h*=60}
+ return {h,s:v?d/v:0,v}
+}
+function classifySticker(rgb){
+ const {h,s,v}=rgbHsv(...rgb);
+ // Use hue rather than brightness for chromatic stickers; white is low-chroma.
+ if(s<.23 || s<.33&&v>.78)return {color:"W",uncertain:v<.46||s>.19};
+ const ranges=[["R",0,15],["O",15,39],["Y",39,78],["G",78,175],["B",175,285],["R",285,360]];
+ const [,lo,hi]=ranges.find(x=>h>=x[1]&&h<x[2])||ranges[0];
+ const color=ranges.find(x=>h>=x[1]&&h<x[2])?.[0]||"R";
+ const margin=color==="R"?h<15?15-h:h-285:Math.min(h-lo,hi-h);
+ return {color,uncertain:v<.25||s<.37||margin<5||h>275&&h<335}
+}
+function photoDefaultQuad(w,h){
+ const d=.86*Math.min(w,h),x=(w-d)/2,y=(h-d)/2;
+ return [[x,y],[x+d,y],[x+d,y+d],[x,y+d]];
+}
+function validPhotoQuad(q,w,h){
+ if(!q||q.length!==4||q.some(p=>p.some(x=>!Number.isFinite(x))))return false;
+ const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-b[1])-(b[1]-a[1])*(c[0]-b[0]);
+ return q.every((p,i)=>p[0]>=0&&p[0]<=w&&p[1]>=0&&p[1]<=h&&cross(p,q[(i+1)%4],q[(i+2)%4])>w*h*.002)
+}
+function photoProjector(q){
+ const [[x0,y0],[x1,y1],[x2,y2],[x3,y3]]=q,dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3;
+ const det=dx1*dy2-dx2*dy1;
+ if(Math.abs(det)<1e-8)throw Error("框線角度無效，請調整四個角點。");
+ const g=(dx3*dy2-dx2*dy3)/det,h=(dx1*dy3-dx3*dy1)/det,a=x1-x0+g*x1,b=x3-x0+h*x3,d=y1-y0+g*y1,e=y3-y0+h*y3;
+ return(u,v)=>{const z=g*u+h*v+1;return[(a*u+b*v+x0)/z,(d*u+e*v+y0)/z]}
+}
+function autoPhotoQuad(imageData,w,h){
+ // Estimate foreground against a uniform backdrop first. This also includes white
+ // stickers, which hue-only methods can miss when a complete row is white.
+ const data=imageData.data,step=Math.max(2,Math.floor(Math.min(w,h)/170));
+ const sample=(x,y)=>{const i=4*(photoClamp(Math.round(y),0,h-1)*w+photoClamp(Math.round(x),0,w-1));return [data[i],data[i+1],data[i+2]]};
+ const med=v=>{v.sort((a,b)=>a-b);return v[Math.floor(v.length/2)]};
+ const corners=[[.025,.025],[.975,.025],[.975,.975],[.025,.975]].map(([u,v])=>{
+  const points=[];for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)points.push(sample((u+i*.005)*w,(v+j*.005)*h));
+  return [0,1,2].map(k=>med(points.map(p=>p[k])));
+ });
+ const background=[0,1,2].map(k=>med(corners.map(p=>p[k])));
+ const delta=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+ const uniformBg=corners.every(p=>delta(p,background)<46);
+ function bounds(predicate,quantile,padding){
+  const xs=[],ys=[];
+  for(let y=Math.floor(h*.035);y<h*.965;y+=step)for(let x=Math.floor(w*.035);x<w*.965;x+=step){
+   if(predicate(sample(x,y))){xs.push(x);ys.push(y)}
+  }
+  if(xs.length<70)return null;
+  xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);
+  const p=(v,t)=>v[Math.floor((v.length-1)*t)];
+  let l=p(xs,quantile),r=p(xs,1-quantile),t=p(ys,quantile),b=p(ys,1-quantile),ww=r-l,hh=b-t;
+  if(ww<Math.min(w,h)*.32||hh<Math.min(w,h)*.32||ww/hh>1.65||hh/ww>1.65)return null;
+  const pad=Math.max(5,Math.max(ww,hh)*padding);
+  l=photoClamp(l-pad,0,w);r=photoClamp(r+pad,0,w);t=photoClamp(t-pad,0,h);b=photoClamp(b+pad,0,h);
+  return [[l,t],[r,t],[r,b],[l,b]]
+ }
+ if(uniformBg){const q=bounds(rgb=>delta(rgb,background)>55,.008,.015);if(q)return q}
+ // Fall back to a chromatic region estimate or an adjustable center frame.
+ return bounds(rgb=>{const {s,v}=rgbHsv(...rgb);return s>.46&&v>.26},.015,.045)||photoDefaultQuad(w,h);
+}
+function scanPhotoPixels(imageData,q,n){
+ const w=imageData.width,h=imageData.height,data=imageData.data,project=photoProjector(q),out=[];
+ const median=v=>{v.sort((a,b)=>a-b);return v[Math.floor(v.length/2)]};
+ for(let row=0;row<n;row++)for(let col=0;col<n;col++){
+  const channels=[[],[],[]],votes={};
+  // Sample only the middle 48% of each sticker so dark borders and glare have less influence.
+  for(let j=0;j<9;j++)for(let i=0;i<9;i++){
+   const [x,y]=project((col+.26+.48*i/8)/n,(row+.26+.48*j/8)/n),xi=photoClamp(Math.round(x),0,w-1),yi=photoClamp(Math.round(y),0,h-1),k=4*(yi*w+xi);
+   const rgb=[data[k],data[k+1],data[k+2]];
+   rgb.forEach((v,l)=>channels[l].push(v));const c=classifySticker(rgb).color;votes[c]=(votes[c]||0)+1;
+  }
+  const rgb=channels.map(median),r=classifySticker(rgb),agreement=(votes[r.color]||0)/81;
+  out.push({...r,rgb,uncertain:r.uncertain||agreement<.65});
+ }
+ return out;
+}
+function photoRecord(src){
+ const ctx=src.getContext("2d",{willReadFrequently:true}),data=ctx.getImageData(0,0,src.width,src.height);
+ const quad=autoPhotoQuad(data,src.width,src.height);
+ return {src,data,quad,result:scanPhotoPixels(data,quad,cubeN)};
+}
+function photoMessage(message,error=false){
+ $("photoStatus").textContent=message;$("photoStatus").className="photo-status"+(error?" error":"")
+}
+function photoBlocked(){return solving||!!job||playing}
+function syncPhotoControls(){
+ const blocked=photoBlocked()||photoLoading,r=photoRecords[photoFace];
+ for(const f of PHOTO_ORDER){const b=$("photoFace"+f);b.disabled=blocked;b.textContent=f+" "+FACE_NAMES[f]+(photoApplied.has(f)?" ✓":"");b.setAttribute("aria-pressed",String(f===photoFace));b.className="btn photo-face"+(photoApplied.has(f)?" applied":"")}
+ for(const id of ["photoCaptureBtn","photoUploadBtn","photoCapture","photoUpload"])$(id).disabled=blocked;
+ for(const id of ["photoAuto","photoReset","photoRotate","photoScan","photoApply"])$(id).disabled=blocked||!r;
+ $("photoProgress").textContent=photoApplied.size+" / 6 面已匯入";
+ $("photoFill").style.width=(photoApplied.size/6*100)+"%";
+ $("photoFaceTitle").textContent=photoFace+" · "+FACE_NAMES[photoFace];
+ const [t,right]=FACE_EDGES[photoFace];$("photoOrientation").textContent="照片上緣朝 "+t+"（"+FACE_NAMES[t]+"），右緣朝 "+right+"（"+FACE_NAMES[right]+"）。";
+ $("photoEditor").hidden=!r;
+}
+function drawPhoto(){
+ const r=photoRecords[photoFace];if(!r)return;
+ const {src,quad,result}=r,w=src.width,h=src.height;
+ if(photoCanvas.width!==w)photoCanvas.width=w;if(photoCanvas.height!==h)photoCanvas.height=h;
+ photoCtx.clearRect(0,0,w,h);photoCtx.drawImage(src,0,0);
+ const p=photoProjector(quad),line=Math.max(2,Math.min(w,h)*.005);
+ photoCtx.save();photoCtx.strokeStyle="#00e5ff";photoCtx.lineWidth=line;
+ for(let i=0;i<=cubeN;i++){
+  const t=i/cubeN;
+  for(const [a,b] of [[p(t,0),p(t,1)],[p(0,t),p(1,t)]]){
+   photoCtx.beginPath();photoCtx.moveTo(...a);photoCtx.lineTo(...b);photoCtx.stroke();
+  }
+ }
+ const sz=Math.min(Math.hypot(...quad[1].map((v,i)=>v-quad[0][i])),Math.hypot(...quad[3].map((v,i)=>v-quad[0][i])))/cubeN,rad=Math.max(7,sz*.13);
+ if(result)for(let i=0;i<result.length;i++){
+  const cell=result[i],pt=p((i%cubeN+.5)/cubeN,(Math.floor(i/cubeN)+.5)/cubeN);
+  photoCtx.beginPath();photoCtx.arc(...pt,rad,0,Math.PI*2);photoCtx.fillStyle=PALETTE[cell.color];photoCtx.fill();photoCtx.strokeStyle=cell.uncertain?"#ffcf47":"#fff";photoCtx.lineWidth=cell.uncertain?line*1.5:line;photoCtx.stroke();
+ }
+ for(const [i,[x,y]] of quad.entries()){
+  photoCtx.beginPath();photoCtx.arc(x,y,Math.max(9,Math.min(w,h)*.018),0,2*Math.PI);photoCtx.fillStyle="#07121e";photoCtx.fill();photoCtx.strokeStyle="#00e5ff";photoCtx.lineWidth=line*1.3;photoCtx.stroke();
+  photoCtx.fillStyle="#fff";photoCtx.font="bold "+Math.max(10,Math.min(w,h)*.023)+"px system-ui";photoCtx.textAlign="center";photoCtx.textBaseline="middle";photoCtx.fillText(String(i+1),x,y)
+ }
+ photoCtx.restore();
+}
+function photoResultMessage(){
+ const r=photoRecords[photoFace];if(!r)return;
+ const uncertain=r.result.filter(x=>x.uncertain).length;
+ photoMessage("已辨識 "+r.result.length+" 格。"+(uncertain?"其中 "+uncertain+" 格較不確定（黃框圓點），請核對。":"請核對圓點顏色與實物。")+" 確認後匯入 3D 魔方。",uncertain>0)
+}
+function selectPhotoFace(f){
+ if(photoBlocked()||photoLoading)return;
+ photoFace=f;photoDrag=null;syncPhotoControls();drawPhoto();if(photoRecords[f])photoResultMessage();else photoMessage("請選擇或拍攝 "+FACE_NAMES[f]+"（"+f+"）的清楚正面照片。")
+}
+function resetPhotos(){
+ photoGeneration++;photoLoading=false;photoRecords={};photoApplied=new Set();photoFace="F";photoDrag=null;
+ syncPhotoControls();photoMessage("從前面 F 開始，依序拍攝六面。")
+}
+async function loadPhoto(file){
+ if(!file||photoBlocked()||photoLoading)return;
+ const generation=++photoGeneration,f=photoFace,n=cubeN;photoLoading=true;syncPhotoControls();photoMessage("正在讀取照片並辨識顏色…");let bitmap=null,url=null;
+ try{
+  if(typeof createImageBitmap==="function"){try{bitmap=await createImageBitmap(file)}catch{}}
+  if(!bitmap){url=URL.createObjectURL(file);bitmap=await new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error("無法讀取圖片，請改用 JPG 或 PNG。"));img.src=url})}
+  if(generation!==photoGeneration||n!==cubeN||photoBlocked())return;
+  const ow=bitmap.width||bitmap.naturalWidth,oh=bitmap.height||bitmap.naturalHeight;
+  if(Math.min(ow,oh)<40)throw Error("照片太小，請重新拍攝。");
+  const shrink=Math.min(1,1100/Math.max(ow,oh)),src=document.createElement("canvas");src.width=Math.round(ow*shrink);src.height=Math.round(oh*shrink);
+  src.getContext("2d",{willReadFrequently:true}).drawImage(bitmap,0,0,src.width,src.height);
+  photoRecords[f]=photoRecord(src);photoFace=f;drawPhoto();photoResultMessage();
+ }catch(e){if(generation===photoGeneration)photoMessage(e.message||"無法辨識圖片，請重新上傳。",true)}
+ finally{if(bitmap?.close)bitmap.close();if(url)URL.revokeObjectURL(url);if(generation===photoGeneration){photoLoading=false;syncPhotoControls()}}
+}
+function rescanPhoto(){const r=photoRecords[photoFace];if(!r||photoBlocked())return;r.result=scanPhotoPixels(r.data,r.quad,cubeN);drawPhoto();photoResultMessage()}
+function rotatePhoto(){
+ const r=photoRecords[photoFace];if(!r||photoBlocked())return;
+ const w=r.src.width,h=r.src.height,src=document.createElement("canvas");src.width=h;src.height=w;const ctx=src.getContext("2d",{willReadFrequently:true});ctx.translate(h,0);ctx.rotate(Math.PI/2);ctx.drawImage(r.src,0,0);
+ const rotated=r.quad.map(([x,y])=>[h-y,x]),quad=[rotated[3],rotated[0],rotated[1],rotated[2]];
+ photoRecords[photoFace]={src,data:ctx.getImageData(0,0,h,w),quad,result:null};rescanPhoto();
+}
+function showPhotoFace(f){yaw={F:0,R:-Math.PI/2,B:Math.PI,L:Math.PI/2,U:0,D:0}[f];pitch=f==="U"?Math.PI/2:f==="D"?-Math.PI/2:0;zoom=1}
+function applyPhoto(){
+ const r=photoRecords[photoFace];if(!r||photoBlocked()||photoLoading||!r.result||r.result.length!==cubeN*cubeN)return;
+ const f=photoFace,stickers=getStickers(pieces),offset=ORDER.indexOf(f)*cubeN*cubeN;
+ r.result.forEach((cell,i)=>stickers[offset+i]=cell.color);
+ invalidate();known=null;pieces=makeCube(stickers);photoApplied.add(f);showPhotoFace(f);render();
+ const all=photoApplied.size===6;
+ status(all?"六面照片已匯入。請確認各色數量及 3D 貼紙，再開始解算。":"已匯入 "+f+" "+FACE_NAMES[f]+"，可直接在 3D 魔方修正顏色。",all?"good":"");
+ const start=PHOTO_ORDER.indexOf(f);let next=null;
+ for(let k=1;k<=6;k++){const x=PHOTO_ORDER[(start+k)%6];if(!photoApplied.has(x)){next=x;break}}
+ if(next){selectPhotoFace(next);photoMessage("已確認 "+f+" 面。接著拍攝 "+next+" "+FACE_NAMES[next]+"。")}else photoMessage("六面匯入完成！檢查 3D 魔方或直接按「檢查並開始解算」。");
+ syncPhotoControls();
+}
+function photoPointer(e){
+ const rect=photoCanvas.getBoundingClientRect();return [(e.clientX-rect.left)*photoCanvas.width/rect.width,(e.clientY-rect.top)*photoCanvas.height/rect.height]
+}
+photoCanvas.addEventListener("pointerdown",e=>{
+ const r=photoRecords[photoFace];if(!r||photoBlocked())return;
+ const p=photoPointer(e),dist=r.quad.map(q=>Math.hypot(q[0]-p[0],q[1]-p[1])),i=dist.indexOf(Math.min(...dist)),threshold=35*photoCanvas.width/photoCanvas.getBoundingClientRect().width;
+ if(dist[i]<=threshold){photoDrag={i,id:e.pointerId};photoCanvas.setPointerCapture(e.pointerId)}
+});
+photoCanvas.addEventListener("pointermove",e=>{
+ if(!photoDrag||photoDrag.id!==e.pointerId)return;const r=photoRecords[photoFace];if(!r)return;
+ const q=r.quad.map(p=>p.slice()),p=photoPointer(e);q[photoDrag.i]=[photoClamp(p[0],0,r.src.width),photoClamp(p[1],0,r.src.height)];
+ if(validPhotoQuad(q,r.src.width,r.src.height)){r.quad=q;r.result=null;drawPhoto()}
+});
+function endPhotoDrag(e){if(!photoDrag||photoDrag.id!==e.pointerId)return;photoDrag=null;rescanPhoto()}
+photoCanvas.addEventListener("pointerup",endPhotoDrag);photoCanvas.addEventListener("pointercancel",endPhotoDrag);
+for(const f of PHOTO_ORDER)$("photoFace"+f).onclick=()=>selectPhotoFace(f);
+$("photoCaptureBtn").onclick=()=>$("photoCapture").click();$("photoUploadBtn").onclick=()=>$("photoUpload").click();
+for(const type of ["photoCapture","photoUpload"])$(type).onchange=e=>{const file=e.target.files?.[0];e.target.value="";loadPhoto(file)};
+$("photoAuto").onclick=()=>{const r=photoRecords[photoFace];if(r){r.quad=autoPhotoQuad(r.data,r.src.width,r.src.height);rescanPhoto()}};
+$("photoReset").onclick=()=>{const r=photoRecords[photoFace];if(r){r.quad=photoDefaultQuad(r.src.width,r.src.height);rescanPhoto()}};
+$("photoRotate").onclick=rotatePhoto;$("photoScan").onclick=rescanPhoto;$("photoApply").onclick=applyPhoto;
+
 $("order").onchange=e=>changeOrder(Number(e.target.value));
 $("sample").onclick=loadSample;$("solved").onclick=()=>{setState(fromDefault());status("已載入完成狀態，可直接修改顏色。")};$("clear").onclick=()=>{setState(null);status("已清空所有顏色。")};$("solve").onclick=solve;$("prev").onclick=()=>{playing=false;begin(-1)};$("next").onclick=()=>{playing=false;begin(1)};$("play").onclick=startPlay;$("pause").onclick=pause;$("restart").onclick=restart;
 $("speed").onchange=e=>{speed=Number(e.target.value);$("timing").textContent=speed+"×：每 90° "+(.8/speed).toFixed(2)+" 秒；180° 總計 "+(1.6/speed+.2).toFixed(2)+" 秒（含中間停頓）；每次 90° 後停頓 0.20 秒。"};
 $("viewReset").onclick=()=>{yaw=-.62;pitch=.48;zoom=1;draw()};$("viewBack").onclick=()=>{yaw+=Math.PI;pitch=-pitch;draw()};$("zoomOut").onclick=()=>{zoom=Math.max(.65,zoom-.1);draw()};$("zoomIn").onclick=()=>{zoom=Math.min(1.35,zoom+.1);draw()};
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&(job||playing)&&!paused)pause()});
 window.addEventListener("cw:navigate",e=>{if(e.detail!=="solver"&&(job||playing)&&!paused)pause();if(e.detail==="solver")requestAnimationFrame(resize)});
-new ResizeObserver(resize).observe(canvas);paintPalette();render();
+new ResizeObserver(resize).observe(canvas);paintPalette();resetPhotos();render();
 
 })();
 </script></body></html>
