@@ -35,9 +35,34 @@
 #page-solver .video-status{font-size:13px;color:#8fe1f0;line-height:1.65;margin:8px 0}#page-solver .video-status.error{color:#ffcb7b}#page-solver .video-close{width:100%;margin:4px 0;font-size:12px}
 #page-solver .video-thumbs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}#page-solver .video-thumb{color:#b4cadd;background:#07121e;border:1px solid #2d455e;border-radius:8px;padding:4px;cursor:pointer;min-width:0}#page-solver .video-thumb[aria-pressed=true]{border-color:#00d9ff;box-shadow:0 0 0 1px #00d9ff55}#page-solver .video-thumb canvas{width:100%;height:auto;aspect-ratio:144/100;border-radius:4px;cursor:pointer;object-fit:contain}#page-solver .video-thumb span{display:block;font-size:11px;text-align:center;margin-top:2px}#page-solver .video-thumb:disabled{opacity:.5}
 #page-solver .video-alternatives{border:1px solid #805f36;background:#281e17;border-radius:9px;padding:8px;margin:8px 0}#page-solver .video-alternatives .muted{color:#ffcd83;margin:0 0 6px}#page-solver .video-alternatives .toolbar .btn{flex:1;font-size:12px}
+#page-solver .full-formula{margin:0 0 18px;border-color:#1d8094;background:linear-gradient(145deg,#102c3e,#0c1929);scroll-margin-top:12px}
+#page-solver .formula-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+#page-solver .formula-header h2{font-size:clamp(20px,3vw,25px);margin:0 0 4px;color:#e9faff}
+#page-solver .formula-meta{color:#8de5ec;font-size:13px;font-weight:600}
+#page-solver .formula-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:6px;margin:0;padding:0;list-style:none;max-height:none;overflow:visible}
+#page-solver .formula-token{min-width:0;display:flex;align-items:center;justify-content:space-between;gap:4px;border:1px solid #2b465c;border-radius:9px;background:#0b1827;padding:7px 8px;min-height:39px}
+#page-solver .formula-token small{font:500 10px/1.2 system-ui;color:#a0adc0}
+#page-solver .formula-token strong{font:800 clamp(15px,2vw,19px)/1.1 ui-monospace,monospace;color:#f5faff;white-space:nowrap}
+#page-solver .formula-token.done{border-color:#285c55;background:#142b2c}
+#page-solver .formula-token.done strong{color:#8fe6ba}
+#page-solver .formula-token.active{border-color:#00d9ff;background:#00d9ff;box-shadow:0 0 15px #00d9ff33}
+#page-solver .formula-token.active strong,#page-solver .formula-token.active small{color:#05131f}
+#page-solver .formula-text{font:600 15px/1.6 ui-monospace,monospace;background:#06101c;color:#e4f6ff;border:1px solid #35566a;border-radius:9px;padding:10px;width:100%;min-height:85px;resize:vertical;margin-top:10px}
+#page-solver .formula-copy-feedback{font-size:12px;color:var(--green);margin:8px 0 0;min-height:19px}
+#page-solver .formula-no-moves{padding:10px 0;color:var(--green);font-weight:700}
+#page-solver #ai-stage{scroll-margin-top:12px}
+@media(max-width:420px){#page-solver .formula-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}#page-solver .formula-token{padding:6px 5px;gap:3px}#page-solver .formula-token strong{font-size:14px}#page-solver .formula-header .toolbar{width:100%}#page-solver .formula-header .toolbar .btn{flex:1;font-size:12px;padding:8px 6px}}
 </style></head><body><main><header><div class="logo" aria-hidden="true">✣</div><div><strong>CUBE WORLD</strong><small>2×2 · 3×3 · 4×4</small></div></header><h1>AI 魔方還原</h1>
 <section id="page-solver">
 <p class="solver-intro">影片、拍照辨識或手動填色，使用同一顆 3D 魔方完成還原。</p>
+<section class="card full-formula" id="ai-formulaPanel" aria-labelledby="ai-formulaHeading" hidden>
+<div class="formula-header"><div><h2 id="ai-formulaHeading">完整還原公式</h2><div id="ai-formulaMeta" class="formula-meta" aria-live="polite">等待解算</div></div>
+<div class="toolbar"><button type="button" class="btn" id="ai-formulaCopy">複製完整公式</button><button type="button" class="btn primary" id="ai-formulaPlay">▶ 播放還原動畫</button><button type="button" class="btn" id="ai-formulaView">查看 3D 魔方</button></div></div>
+<p class="formula-no-moves" id="ai-formulaSolved" hidden>目前魔方已還原完成，不需要轉動。</p>
+<ol class="formula-grid" id="ai-formulaGrid" aria-label="依序列出的所有還原步驟"></ol>
+<textarea class="formula-text" id="ai-formulaText" aria-label="完整可選取的還原公式" readonly hidden></textarea>
+<div class="formula-copy-feedback" id="ai-formulaFeedback" role="status"></div>
+</section>
 <div class="layout">
 <section class="card"><h2>魔方顏色輸入</h2><label class="speed"><span>魔方階數</span><select id="ai-order"><option value="3" selected>三階 3×3</option><option value="2">二階 2×2</option><option value="4">四階 4×4</option></select></label>
 <details class="photo-panel" id="ai-photoPanel" open>
@@ -105,8 +130,8 @@
 <p class="photo-status" id="ai-photoStatus" role="status" aria-live="polite">從前面 F 開始，依序拍攝六面。</p>
 <p class="muted">照片在裝置端處理，不會傳到伺服器；辨識結果可在 3D 魔方上手動修正。</p>
 </div></details>
-<div class="stage"><span class="stage-label" id="ai-stageLabel">點擊填色 · 拖曳旋轉</span><canvas id="ai-cube" tabindex="0" aria-label="可旋轉及填色的三階魔方"></canvas></div>
-<div class="cube-tools"><button class="btn" id="ai-viewReset">重設視角</button><button class="btn" id="ai-viewBack">看另一側</button><button class="btn" id="ai-zoomOut" aria-label="縮小">−</button><button class="btn" id="ai-zoomIn" aria-label="放大">+</button></div>
+<div class="stage" id="ai-stage"><span class="stage-label" id="ai-stageLabel">點擊填色 · 拖曳旋轉</span><canvas id="ai-cube" tabindex="0" aria-label="可旋轉及填色的三階魔方"></canvas></div>
+<div class="cube-tools"><button class="btn" id="ai-viewFormula" hidden>查看完整公式</button><button class="btn" id="ai-viewReset">重設視角</button><button class="btn" id="ai-viewBack">看另一側</button><button class="btn" id="ai-zoomOut" aria-label="縮小">−</button><button class="btn" id="ai-zoomIn" aria-label="放大">+</button></div>
 <div class="muted">先選顏色，再點擊貼紙。拖曳可旋轉視角，包含背面及底面。</div>
 <div class="palette" id="ai-palette" aria-label="選擇顏色"></div><div class="counts" id="ai-counts"></div>
 <div class="toolbar"><button class="btn" id="ai-sample">載入亂序測試</button><button class="btn" id="ai-solved">完成狀態</button><button class="btn" id="ai-clear">清空重填</button></div>
@@ -243,6 +268,39 @@ function clearWorker(){if(worker)worker.terminate();worker=null;clearTimeout(wat
 function invalidate(){epoch++;clearWorker();solving=false;cancelAnimationFrame(raf);gapUntil=0;job=null;playing=false;paused=false;last=0;solution=[];expected=[];index=0;initial=null}
 function paintPalette(){for(const [c,v] of Object.entries(PALETTE)){let b=document.createElement("button");b.className="color";b.style.background=v;b.setAttribute("aria-label",NAMES[c]+"色");b.title=NAMES[c]+"色";b.dataset.color=c;b.onclick=()=>{sel=c;renderPalette()};$("palette").appendChild(b)}renderPalette()}
 function renderPalette(){for(const b of $("palette").children)b.setAttribute("aria-pressed",String(b.dataset.color===sel))}
+let formulaRef=null,formulaStep=-1;
+function syncFullFormula(){
+ const ready=expected.length===solution.length+1&&!!initial&&!solving;
+ const panel=$("formulaPanel"),grid=$("formulaGrid"),text=$("formulaText");
+ panel.hidden=!ready;$("viewFormula").hidden=!ready;
+ if(!ready){
+  if(formulaRef!==null){grid.replaceChildren();text.value="";text.hidden=true;$("formulaFeedback").textContent="";formulaRef=null;formulaStep=-1}
+  return
+ }
+ if(formulaRef!==solution){
+  const items=solution.map((m,i)=>{const li=document.createElement("li"),num=document.createElement("small"),move=document.createElement("strong");li.className="formula-token";num.textContent=String(i+1);move.textContent=m;li.setAttribute("aria-label","第 "+(i+1)+" 步："+m);li.append(num,move);return li});
+  grid.replaceChildren(...items);text.value=solution.join(" ");text.hidden=true;$("formulaFeedback").textContent="";formulaRef=solution;formulaStep=-1;
+ }
+ if(formulaStep!==index){
+  Array.from(grid.children).forEach((li,i)=>{li.className="formula-token"+(i<index?" done":i===index?" active":"");if(i===index)li.setAttribute("aria-current","step");else li.removeAttribute?.("aria-current")});
+  formulaStep=index
+ }
+ $("formulaMeta").textContent="共 "+solution.length+" 步 · "+(index===solution.length?"已完成":"目前 "+index+" / "+solution.length+" · 下一步 "+solution[index]);
+ $("formulaSolved").hidden=solution.length!==0;
+ $("formulaCopy").disabled=!solution.length;
+ $("formulaPlay").disabled=!solution.length||(playing&&!paused)||(!!job&&!paused);
+ $("formulaPlay").textContent=paused?"▶ 繼續播放":playing?"正在播放":"▶ 播放還原動畫";
+}
+function showFullFormula(){if(!$("formulaPanel").hidden)$("formulaPanel").scrollIntoView?.({behavior:"smooth",block:"start"})}
+async function copyFullFormula(){
+ if(!solution.length)return;const content=solution.join(" "),feedback=$("formulaFeedback"),field=$("formulaText");
+ try{
+  if(typeof navigator!=="undefined"&&navigator.clipboard?.writeText){await navigator.clipboard.writeText(content);feedback.textContent="已複製全部 "+solution.length+" 步公式。";return}
+ }catch{}
+ field.hidden=false;field.value=content;field.focus?.();field.select?.();
+ try{if(typeof document.execCommand==="function"&&document.execCommand("copy")){feedback.textContent="已複製全部 "+solution.length+" 步公式。";field.hidden=true;return}}catch{}
+ feedback.textContent="完整文字公式已選取，可使用裝置的複製功能。";
+}
 function render(){draw();const stickers=getStickers(pieces);$("counts").replaceChildren();for(const [c,v] of Object.entries(PALETTE)){let n=stickers.filter(x=>x===c).length,b=document.createElement("span");b.className="count"+(n===cubeN*cubeN?" ok":"");let d=document.createElement("i");d.className="dot";d.style.background=v;b.append(d,document.createTextNode(NAMES[c]+" "+n+"/"+(cubeN*cubeN)));$("counts").append(b)}
 $("step").textContent="步驟 "+index+" / "+solution.length+(job&&job.total===2?" · "+(job.part+1)+"/2 次 90°":"");
 $("progress").style.width=(solution.length?100*index/solution.length:0)+"%";
@@ -252,13 +310,13 @@ $("moves").replaceChildren();if(!solution.length){let x=document.createElement("
 $("prev").disabled=!!job||playing||solving||index===0;$("next").disabled=!!job||playing||solving||index>=solution.length;
 $("play").disabled=solving||!solution.length||(playing&&!paused)||(!!job&&!paused);$("play").textContent=paused?"▶ 繼續":"▶ 播放";
 $("pause").disabled=solving||paused||(!job&&!playing);$("restart").disabled=solving||!initial;
-$("order").disabled=solving||!!job||playing;$("solve").disabled=solving||!!job||playing;$("sample").disabled=solving;$("solved").disabled=solving;$("clear").disabled=solving;syncPhotoControls();
+$("order").disabled=solving||!!job||playing;$("solve").disabled=solving||!!job||playing;$("sample").disabled=solving;$("solved").disabled=solving;$("clear").disabled=solving;syncFullFormula();syncPhotoControls();
 }
 function setState(stickers,knownSolution=null){invalidate();pieces=makeCube(stickers);known=knownSolution;resetPhotos();render()}
 const SAMPLE="R U F2 R2 U' L D B2 R' F U2 R2".split(" ");
 function loadSample(){const seq=cubeN===4?"R U 2R F2".split(" "):cubeN===2?"R U F2 R2 U' F R' U2 F' R2".split(" "):SAMPLE;let p=makeCube(fromDefault());seq.forEach(m=>apply(p,m));let s=getStickers(p);setState(s,cubeN===3?{input:s.join(""),moves:invert(seq)}:null);status("已載入合法亂序。先開始解算，完成後按「播放」測試完整動畫。")}
 function validateSolution(moves,input,external){const model=makeCube(getStickers(pieces));let out=[input];for(const m of moves){apply(model,m);out.push(facelets(getStickers(model)))}if(out.at(-1)!==solvedFacelets())throw Error("解算公式未能還原輸入狀態。");if(external&&JSON.stringify(out)!==JSON.stringify(external))throw Error("3D 幾何與解算器步驟不同，已停止。");return out}
-function acceptMoves(moves,input,external){expected=validateSolution(moves,input,external);solution=moves;initial=getStickers(pieces);index=0;solving=false;playing=false;paused=false;gapUntil=0;render();if(videoCapturedCount()===6&&photoApplied.size===6){
+function acceptMoves(moves,input,external){expected=validateSolution(moves,input,external);solution=moves;initial=getStickers(pieces);index=0;solving=false;playing=false;paused=false;gapUntil=0;render();showFullFormula();if(videoCapturedCount()===6&&photoApplied.size===6){
  const l=videoLayouts[videoLayoutIndex],note=(l?.repairCount?" · 校正 "+l.repairCount+" 格":"")+(videoAmbiguous?" · 採用候選排列":"");
  videoStatus("還原公式已完成"+note+(moves.length?" · 請按播放":" · 魔方已完成"));
  }
@@ -1761,6 +1819,10 @@ $("photoRotate").onclick=rotatePhoto;$("photoScan").onclick=rescanPhoto;$("photo
 $("order").onchange=e=>changeOrder(Number(e.target.value));
 $("sample").onclick=loadSample;$("solved").onclick=()=>{setState(fromDefault());status("已載入完成狀態，可直接修改顏色。")};$("clear").onclick=()=>{setState(null);status("已清空所有顏色。")};$("solve").onclick=solve;$("prev").onclick=()=>{playing=false;begin(-1)};$("next").onclick=()=>{playing=false;begin(1)};$("play").onclick=startPlay;$("pause").onclick=pause;$("restart").onclick=restart;
 $("speed").onchange=e=>{speed=Number(e.target.value);$("timing").textContent=speed+"×：每 90° "+(.8/speed).toFixed(2)+" 秒；180° 總計 "+(1.6/speed+.2).toFixed(2)+" 秒（含中間停頓）；每次 90° 後停頓 0.20 秒。"};
+$("formulaCopy").onclick=copyFullFormula;
+$("formulaView").onclick=()=>$("stage").scrollIntoView?.({behavior:"smooth",block:"start"});
+$("formulaPlay").onclick=()=>{startPlay();$("stage").scrollIntoView?.({behavior:"smooth",block:"start"})};
+$("viewFormula").onclick=showFullFormula;
 $("viewReset").onclick=()=>{yaw=-.62;pitch=.48;zoom=1;draw()};$("viewBack").onclick=()=>{yaw+=Math.PI;pitch=-pitch;draw()};$("zoomOut").onclick=()=>{zoom=Math.max(.65,zoom-.1);draw()};$("zoomIn").onclick=()=>{zoom=Math.min(1.35,zoom+.1);draw()};
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&(job||playing)&&!paused)pause()});
 window.addEventListener("cw:navigate",e=>{if(e.detail!=="solver"&&(job||playing)&&!paused)pause();if(e.detail==="solver")requestAnimationFrame(resize)});
