@@ -29,7 +29,7 @@
 #page-solver .video-panel summary{padding:11px;display:flex;align-items:center;gap:9px}#page-solver .video-panel summary strong{color:#a7e6ff}#page-solver .video-mark{width:31px;height:31px;flex-shrink:0;display:grid;place-items:center;border-radius:9px;background:#20435e;color:#72ddff;font-size:15px}
 #page-solver .video-body{padding:11px;border-top:1px solid #28465e}#page-solver .video-file-row .camera-file{flex:1;position:relative;overflow:hidden;text-align:center;padding:9px 6px;min-width:0;white-space:nowrap}
 #page-solver .video-filename{overflow-wrap:anywhere;font-size:12px;margin:9px 0 4px}#page-solver .video-preview{background:#07101a;border:1px solid #2b5067;border-radius:9px;overflow:hidden}#page-solver .video-preview video{display:block;width:100%;max-height:350px;background:#06101c}
-#page-solver .video-time-row{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px;color:var(--muted)}#page-solver .video-time-row input{flex:1;min-width:0;accent-color:var(--cyan)}#page-solver .video-auto{width:100%;margin:6px 0;font-weight:800}
+#page-solver .video-range-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 4px;font-size:13px}#page-solver .video-range-row select{flex:1;min-width:0;background:#0c1728;color:var(--text,#fff);border:1px solid var(--line);border-radius:9px;padding:8px}#page-solver .video-range-hint{margin:0 0 8px;font-size:12px}#page-solver .video-time-row{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:12px;color:var(--muted)}#page-solver .video-time-row input{flex:1;min-width:0;accent-color:var(--cyan)}#page-solver .video-auto{width:100%;margin:6px 0;font-weight:800}
 #page-solver .video-manual{border:1px solid #2b425b;background:#0a1524;padding:8px;border-radius:9px;margin:8px 0}#page-solver .video-manual .toolbar{margin-top:7px}#page-solver .video-manual .toolbar button{flex:1;font-size:12px;padding:7px 5px}
 #page-solver .video-progress-row{display:flex;align-items:center;gap:8px;font-size:12px;color:#83dff2;margin:10px 0 4px}#page-solver .video-progress-row .progress{flex:1;margin:0}#page-solver .video-times{line-height:1.5;font-size:11px;overflow-wrap:anywhere;margin:4px 0 7px}
 #page-solver .video-status{font-size:13px;color:#8fe1f0;line-height:1.65;margin:8px 0}#page-solver .video-status.error{color:#ffcb7b}#page-solver .video-close{width:100%;margin:4px 0;font-size:12px}
@@ -52,12 +52,14 @@
 <details class="video-panel" id="ai-videoPanel" open>
 <summary><span class="video-mark">▶</span><span><strong>一支影片辨識六面</strong><small>從單段影片擷取魔方的所有面</small></span><span class="photo-chevron">⌄</span></summary>
 <div class="video-body">
-<p class="muted">不需要固定順序。慢慢轉動整顆魔方，讓六個面都曾正對鏡頭、完整入鏡，每面清楚停留約 1–2 秒。不能轉動任何一層。建議光線均勻、單色背景。自動組合支援常見對色：白黃、紅橘、藍綠。</p>
+<p class="muted">不需要固定順序。慢慢轉動整顆魔方，讓六個面都曾大致正對鏡頭、完整入鏡，每面清楚停留約 1–2 秒。無須固定位置或距離。不能轉動任何一層。建議光線均勻、單色背景。自動組合支援常見對色：白黃、紅橘、藍綠。</p>
 <div class="toolbar video-file-row"><label class="btn primary camera-file" id="ai-videoFileLabel">↑ 上傳一支影片<input type="file" id="ai-videoFile" accept="video/*,.mp4,.mov,.webm" aria-label="上傳一支魔方影片"></label><label class="btn camera-file" id="ai-videoRecordLabel">● 錄製影片<input type="file" id="ai-videoRecordFile" accept="video/*,.mp4,.mov,.webm" capture="environment" aria-label="使用手機錄製魔方影片"></label></div>
 <div id="ai-videoEditor" hidden>
 <p class="muted video-filename" id="ai-videoFileInfo"></p>
 <div class="video-preview"><video id="ai-scanVideo" controls playsinline webkit-playsinline preload="auto" muted aria-label="魔方影片預覽"></video></div>
 <div class="video-time-row"><span id="ai-videoTime">0 秒</span><input type="range" id="ai-videoSeek" min="0" max="0" step=".05" value="0" aria-label="調整影片時間"></div>
+<div class="video-range-row"><label for="ai-videoSensitivity">色塊搜尋範圍</label><select id="ai-videoSensitivity"><option value="normal">標準 · 較快</option><option value="wide" selected>寬廣 · 自動追蹤位置與大小</option><option value="max">遠近皆可 · 高精度搜尋</option></select></div>
+<p class="muted video-range-hint">預設寬廣搜尋，不必對準中心框；魔方可以靠近、遠離或移至畫面邊緣。高精度適合較小或略傾斜的色塊，但掃描較慢。</p>
 <button type="button" class="btn primary video-auto" id="ai-videoAuto">自動辨識六面與色塊</button>
 <div class="video-manual"><div class="muted">目前選擇：<strong id="ai-videoTarget">F · 前面</strong>（使用上方六面按鈕切換）</div><div class="toolbar"><button type="button" class="btn" id="ai-videoJump">跳到已擷取畫面</button><button type="button" class="btn" id="ai-videoCapture">擷取目前畫面</button></div></div>
 </div>
@@ -551,7 +553,7 @@ function photoProjector(q){
  const g=(dx3*dy2-dx2*dy3)/det,h=(dx1*dy3-dx3*dy1)/det,a=x1-x0+g*x1,b=x3-x0+h*x3,d=y1-y0+g*y1,e=y3-y0+h*y3;
  return(u,v)=>{const z=g*u+h*v+1;return[(a*u+b*v+x0)/z,(d*u+e*v+y0)/z]}
 }
-function autoPhotoQuad(imageData,w,h){
+function autoPhotoQuad(imageData,w,h,flex=false){
  // Estimate foreground against a uniform backdrop first. This also includes white
  // stickers, which hue-only methods can miss when a complete row is white.
  const data=imageData.data,step=Math.max(2,Math.floor(Math.min(w,h)/170));
@@ -566,14 +568,15 @@ function autoPhotoQuad(imageData,w,h){
  const uniformBg=corners.every(p=>delta(p,background)<46);
  function bounds(predicate,quantile,padding){
   const xs=[],ys=[];
-  for(let y=Math.floor(h*.035);y<h*.965;y+=step)for(let x=Math.floor(w*.035);x<w*.965;x+=step){
+  const inset=flex?.005:.035;
+  for(let y=Math.floor(h*inset);y<h*(1-inset);y+=step)for(let x=Math.floor(w*inset);x<w*(1-inset);x+=step){
    if(predicate(sample(x,y))){xs.push(x);ys.push(y)}
   }
   if(xs.length<70)return null;
   xs.sort((a,b)=>a-b);ys.sort((a,b)=>a-b);
   const p=(v,t)=>v[Math.floor((v.length-1)*t)];
   let l=p(xs,quantile),r=p(xs,1-quantile),t=p(ys,quantile),b=p(ys,1-quantile),ww=r-l,hh=b-t;
-  if(ww<Math.min(w,h)*.32||hh<Math.min(w,h)*.32||ww/hh>1.65||hh/ww>1.65)return null;
+  if(ww<Math.min(w,h)*(flex?.11:.32)||hh<Math.min(w,h)*(flex?.11:.32)||ww/hh>(flex?2.3:1.65)||hh/ww>(flex?2.3:1.65))return null;
   const pad=Math.max(5,Math.max(ww,hh)*padding);
   l=photoClamp(l-pad,0,w);r=photoClamp(r+pad,0,w);t=photoClamp(t-pad,0,h);b=photoClamp(b+pad,0,h);
   return [[l,t],[r,t],[r,b],[l,b]]
@@ -753,7 +756,7 @@ function syncVideoControls(blocked){
  $("videoEditor").hidden=!ready;scanVideo.controls=!videoBusy;
  $("videoFile").disabled=busy;$("videoRecordFile").disabled=busy;
  for(const id of ["videoFileLabel","videoRecordLabel"])$(id).setAttribute("data-disabled",String(busy));
- $("videoAuto").disabled=busy||!ready;$("videoJump").disabled=busy||!ready;$("videoCapture").disabled=busy||!ready;
+ $("videoSensitivity").disabled=busy||!ready;$("videoAuto").disabled=busy||!ready;$("videoJump").disabled=busy||!ready;$("videoCapture").disabled=busy||!ready;
  $("videoClose").hidden=!videoUrl&&!videoBusy;$("videoClose").disabled=photoBlocked();
  $("videoApplyAll").disabled=busy||!videoAllReady();$("videoApplyAll").hidden=!videoAllReady();
  $("videoAlternatives").hidden=!videoAmbiguous;
@@ -865,10 +868,10 @@ function rotateVideoRecord(record,turn){
  quad=quad.slice(4-turn).concat(quad.slice(0,4-turn));
  return {...record,src,data:c.getImageData(0,0,src.width,src.height),quad,result:rotateFaceCells(record.result,cubeN,turn),assemblyRotation:turn};
 }
-function unorderedVideoQuad(data,w,h){
+function unorderedVideoQuad(data,w,h,flex=false){
  // For a neutral, uniform backdrop, fit an oriented bounding rectangle to the
  // foreground hull. It follows in-plane rotation instead of assuming fixed axes.
- const base=autoPhotoQuad(data,w,h),pixel=(x,y)=>{const k=4*(photoClamp(Math.round(y),0,h-1)*w+photoClamp(Math.round(x),0,w-1));return[data.data[k],data.data[k+1],data.data[k+2]]};
+ const base=autoPhotoQuad(data,w,h,flex),pixel=(x,y)=>{const k=4*(photoClamp(Math.round(y),0,h-1)*w+photoClamp(Math.round(x),0,w-1));return[data.data[k],data.data[k+1],data.data[k+2]]};
  const med=a=>a.slice().sort((x,y)=>x-y)[Math.floor(a.length/2)],distance=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
  const samples=[[.02,.02],[.98,.02],[.98,.98],[.02,.98]].map(([u,v])=>pixel(u*w,v*h)),bg=[0,1,2].map(i=>med(samples.map(p=>p[i])));
  if(!samples.every(p=>distance(p,bg)<44))return base;
@@ -883,7 +886,7 @@ function unorderedVideoQuad(data,w,h){
  for(let deg=-45;deg<=45;deg+=2.5){
   const a=deg*Math.PI/180,c=Math.cos(a),s=Math.sin(a);let mnX=Infinity,mnY=Infinity,mxX=-Infinity,mxY=-Infinity;
   for(const [x,y] of hull){const u=c*x+s*y,v=-s*x+c*y;mnX=Math.min(mnX,u);mxX=Math.max(mxX,u);mnY=Math.min(mnY,v);mxY=Math.max(mxY,v)}
-  const ww=mxX-mnX,hh=mxY-mnY;if(ww<Math.min(w,h)*.25||hh<Math.min(w,h)*.25||ww/hh<.65||ww/hh>1.55)continue;
+  const ww=mxX-mnX,hh=mxY-mnY;if(ww<Math.min(w,h)*(flex?.10:.25)||hh<Math.min(w,h)*(flex?.10:.25)||ww/hh<(flex?.45:.65)||ww/hh>(flex?2.2:1.55))continue;
   const area=ww*hh;if(!best||area<best.area){const pad=Math.max(3,step*1.2);const q=[[mnX-pad,mnY-pad],[mxX+pad,mnY-pad],[mxX+pad,mxY+pad],[mnX-pad,mxY+pad]].map(([u,v])=>[c*u-s*v,s*u+c*v]);best={area,q}}
  }
  if(!best||!validPhotoQuad(best.q,w,h))return base;
@@ -891,15 +894,15 @@ function unorderedVideoQuad(data,w,h){
 }
 // Detect individual sticker-shaped connected color components. This helps
 // isolate the cube against a nonuniform background or when fingers are visible.
-function stickerComponentQuad(data,w,h,n){
- const step=Math.max(2,Math.ceil(Math.max(w,h)/155)),gw=Math.floor(w/step),gh=Math.floor(h/step),size=gw*gh,labels=new Uint8Array(size),seen=new Uint8Array(size),queue=new Int32Array(size),colors="WYROBG";
+function stickerComponentQuad(data,w,h,n,mode="wide"){
+ const flex=mode!=="normal",precision=mode==="max",step=Math.max(flex?1:2,Math.ceil(Math.max(w,h)/(precision?500:flex?320:155))),gw=Math.floor(w/step),gh=Math.floor(h/step),size=gw*gh,labels=new Uint8Array(size),seen=new Uint8Array(size),queue=new Int32Array(size),colors="WYROBG";
  for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){
   const k=4*((y*step+Math.floor(step/2))*w+x*step+Math.floor(step/2)),rgb=[data.data[k],data.data[k+1],data.data[k+2]],{s,v}=rgbHsv(...rgb);
   if(v<.31||(s<.20&&v<.68))continue;
   const c=classifySticker(rgb);if(c.color==="W"&&v<.66)continue;
   labels[y*gw+x]=colors.indexOf(c.color)+1;
  }
- const comps=[],mn=Math.min(gw,gh),lower=Math.max(2.5,mn/(n*9)),upper=mn/n*1.35;
+ const comps=[],mn=Math.min(gw,gh),lower=Math.max(flex?1.8:2.5,mn/(n*(precision?28:flex?19:9))),upper=mn/n*(flex?1.65:1.35);
  for(let start=0;start<size;start++){
   const color=labels[start];if(!color||seen[start])continue;
   let head=0,tail=1,sx=0,sy=0,minX=gw,maxX=0,minY=gh,maxY=0;queue[0]=start;seen[start]=1;
@@ -908,58 +911,94 @@ function stickerComponentQuad(data,w,h,n){
    for(const z of [x? a-1:-1,x<gw-1?a+1:-1,y?a-gw:-1,y<gh-1?a+gw:-1])if(z>=0&&!seen[z]&&labels[z]===color){seen[z]=1;queue[tail++]=z}
   }
   const bw=maxX-minX+1,bh=maxY-minY+1,len=Math.sqrt(tail);
-  if(len<lower||len>upper||bw/bh>1.85||bh/bw>1.85||tail/(bw*bh)<.33)continue;
+  if(len<lower||len>upper||bw/bh>(flex?2.55:1.85)||bh/bw>(flex?2.55:1.85)||tail/(bw*bh)<(flex?.26:.33))continue;
   comps.push({x:(sx/tail+.5)*step,y:(sy/tail+.5)*step,s:len*step,color,fill:tail/(bw*bh)});
  }
  // A square sticker lattice must contain at least this many detected components.
  const required=Math.max(3,Math.ceil(n*n*.48));if(comps.length<required)return null;
  const centerX=w/2,centerY=h/2;
- comps.sort((a,b)=>(b.s*b.fill/(1+.003*Math.hypot(b.x-centerX,b.y-centerY)))-(a.s*a.fill/(1+.003*Math.hypot(a.x-centerX,a.y-centerY))));
- comps.length=Math.min(comps.length,36);
- const pairs=[];
- for(let i=0;i<comps.length;i++)for(let j=i+1;j<comps.length;j++){
-  const a=comps[i],b=comps[j],dist=Math.hypot(b.x-a.x,b.y-a.y),avg=(a.s+b.s)/2;
-  if(Math.min(a.s,b.s)/Math.max(a.s,b.s)<.62||dist<avg*.90||dist>avg*1.65)continue;
-  pairs.push({a,b,dist,weight:Math.abs(dist/avg-1.13)+Math.abs(a.s-b.s)/avg*.4})
+ // Preserve the most plausible components in several size bands. Large
+ // background objects must not crowd out a small cube elsewhere in the frame.
+ const groups=new Map();
+ for(const p of comps){const k=Math.floor(Math.log(p.s)/Math.log(1.55));if(!groups.has(k))groups.set(k,[]);groups.get(k).push(p)}
+ const quality=p=>p.fill*(flex?1:1/(1+.003*Math.hypot(p.x-centerX,p.y-centerY)));
+ const pool=[];
+ for(const g of groups.values()){g.sort((a,b)=>quality(b)-quality(a));pool.push(...g.slice(0,flex?30:18))}
+ pool.sort((a,b)=>b.s-a.s);
+ if(pool.length>(flex?105:36)){pool.length=flex?105:36}
+ const pairs=[],neighbors=new Map();
+ for(let i=0;i<pool.length;i++)for(let j=i+1;j<pool.length;j++){
+  const a=pool[i],b=pool[j],dist=Math.hypot(b.x-a.x,b.y-a.y),avg=(a.s+b.s)/2;
+  if(Math.min(a.s,b.s)/Math.max(a.s,b.s)<(flex?.52:.62)||dist<avg*(flex?.72:.90)||dist>avg*(flex?1.95:1.65))continue;
+  const weight=Math.abs(dist/avg-1.13)+Math.abs(a.s-b.s)/avg*.4;
+  pairs.push({a,b,dist,weight});
+  for(const [p,q] of [[a,b],[b,a]]){if(!neighbors.has(p))neighbors.set(p,[]);neighbors.get(p).push({x:q.x-p.x,y:q.y-p.y,len:dist,weight})}
  }
- pairs.sort((a,b)=>a.weight-b.weight);pairs.length=Math.min(pairs.length,120);
+ pairs.sort((a,b)=>a.weight-b.weight);
+ // Keep hypotheses at all apparent scales rather than favoring the center.
+ const byScale=new Map(),selected=[];
+ for(const p of pairs){const k=Math.floor(Math.log(p.dist)/Math.log(1.55)),count=byScale.get(k)||0;if(count>=(flex?50:120))continue;byScale.set(k,count+1);selected.push(p);if(selected.length>=(flex?220:120))break}
  let best=null;
- for(const {a,b,dist} of pairs){
-  let ux=(b.x-a.x)/dist,uy=(b.y-a.y)/dist;if(ux<-.72||uy<-.72){ux=-ux;uy=-uy}
-  const vx=-uy,vy=ux,pitch=dist;
+ function fit(a,ux,uy,vx,vy){
+  const det=ux*vy-uy*vx;if(det<=0)return;
+  const pitch=Math.sqrt(det),local=[];
+  for(const p of pool){if(p.s<a.s*(flex?.45:.58)||p.s>a.s*(flex?2.05:1.72))continue;
+   const dx=p.x-a.x,dy=p.y-a.y,u=(dx*vy-dy*vx)/det,v=(dy*ux-dx*uy)/det,ci=Math.round(u),ri=Math.round(v),err=Math.hypot(u-ci,v-ri);
+   if(err>(flex?.32:.30)||Math.abs(ci)>=n||Math.abs(ri)>=n)continue;local.push({ci,ri,err})
+  }
+  if(local.length<required)return;
   for(let row=0;row<n;row++)for(let col=0;col<n;col++){
    const used=new Map();
-   for(const p of comps){
-    if(p.s<a.s*.58||p.s>a.s*1.72)continue;
-    const dx=p.x-a.x,dy=p.y-a.y,u=(dx*ux+dy*uy)/pitch+col,v=(dx*vx+dy*vy)/pitch+row,ci=Math.round(u),ri=Math.round(v),err=Math.hypot(u-ci,v-ri);
-    if(ci<0||ci>=n||ri<0||ri>=n||err>.30)continue;
-    const i=ri*n+ci;if(!used.has(i)||used.get(i)>err)used.set(i,err);
-   }
+   for(const p of local){const ci=p.ci+col,ri=p.ri+row;if(ci<0||ci>=n||ri<0||ri>=n)continue;
+    const i=ri*n+ci;if(!used.has(i)||used.get(i)>p.err)used.set(i,p.err)}
    const count=used.size;if(count<required)continue;
-   const origin=[a.x-(col+.5)*pitch*ux-(row+.5)*pitch*vx,a.y-(col+.5)*pitch*uy-(row+.5)*pitch*vy],d=n*pitch,q=[[0,0],[d,0],[d,d],[0,d]].map(([u,v])=>[origin[0]+u*ux+v*vx,origin[1]+u*uy+v*vy]);
+   const origin=[a.x-(col+.5)*ux-(row+.5)*vx,a.y-(col+.5)*uy-(row+.5)*vy];
+   let q=[[0,0],[n,0],[n,n],[0,n]].map(([u,v])=>[origin[0]+u*ux+v*vx,origin[1]+u*uy+v*vy]);
+   // A tiny estimated overhang is permitted near the image edge. Do not accept
+   // a genuinely clipped face, as missing sticker colors cannot be recovered.
+   if(flex&&q.every(([x,y])=>x>=-pitch*.10&&x<=w+pitch*.10&&y>=-pitch*.10&&y<=h+pitch*.10))q=q.map(([x,y])=>[photoClamp(x,0,w),photoClamp(y,0,h)]);
    if(!validPhotoQuad(q,w,h))continue;
-   const err=[...used.values()].reduce((x,y)=>x+y,0),cx=origin[0]+d*(ux+vx)/2,cy=origin[1]+d*(uy+vy)/2;
-   const score=count-err*.5-Math.hypot(cx-centerX,cy-centerY)/Math.min(w,h)*.3;
+   const err=[...used.values()].reduce((x,y)=>x+y,0),cx=origin[0]+n*(ux+vx)/2,cy=origin[1]+n*(uy+vy)/2;
+   const score=count-err*.65-Math.hypot(cx-centerX,cy-centerY)/Math.min(w,h)*(flex?.015:.3);
    if(!best||score>best.score)best={quad:q,support:count/(n*n),score}
   }
  }
+ for(const {a,b,dist} of selected){
+  let ux=b.x-a.x,uy=b.y-a.y;if(ux/dist<-.72||uy/dist<-.72){ux=-ux;uy=-uy}
+  fit(a,ux,uy,-uy,ux);
+ }
+ // The two axes need not be perpendicular or equally long: use actual
+ // adjacent sticker vectors to follow a tilted / foreshortened cube face.
+ if(flex&&(!best||best.support<1||best.score<n*n-.12)){
+  let tries=0;
+  const entries=[...neighbors.entries()].sort((a,b)=>b[1].length-a[1].length);
+  for(const [a,list] of entries){
+   list.sort((a,b)=>a.weight-b.weight);const near=list.slice(0,8);
+   for(let i=0;i<near.length;i++)for(let j=i+1;j<near.length;j++){
+    let u=near[i],v=near[j],cos=(u.x*v.x+u.y*v.y)/(u.len*v.len);
+    if(Math.abs(cos)>.56||u.len/v.len<.52||u.len/v.len>1.92)continue;
+    if(u.x*v.y-u.y*v.x<0)[u,v]=[v,u];
+    fit(a,u.x,u.y,v.x,v.y);tries++;
+   }
+   if(tries>=420)break;
+  }
+ }
+
  return best
 }
 function scanUnorderedFrame(video,n,time){
- const w=video.videoWidth,h=video.videoHeight,scale=Math.min(1,520/Math.max(w,h)),src=document.createElement("canvas");src.width=Math.round(w*scale);src.height=Math.round(h*scale);
+ const mode=$("videoSensitivity")?.value,level=mode==="normal"||mode==="max"?mode:"wide",flex=level!=="normal";
+ const w=video.videoWidth,h=video.videoHeight,limit=level==="max"?1000:flex?760:520,scale=Math.min(1,limit/Math.max(w,h)),src=document.createElement("canvas");src.width=Math.round(w*scale);src.height=Math.round(h*scale);
  src.getContext("2d",{willReadFrequently:true}).drawImage(video,0,0,src.width,src.height);
- const data=src.getContext("2d",{willReadFrequently:true}).getImageData(0,0,src.width,src.height),quad=unorderedVideoQuad(data,src.width,src.height);
+ const data=src.getContext("2d",{willReadFrequently:true}).getImageData(0,0,src.width,src.height),quad=unorderedVideoQuad(data,src.width,src.height,flex);
  let r={src,data,quad,result:scanPhotoPixels(data,quad,n),videoTime:time};
- // Compare the oriented fit, axis-aligned detector, and detected sticker lattice.
- const otherQuad=autoPhotoQuad(data,src.width,src.height),difference=quad.reduce((v,p,i)=>v+Math.hypot(p[0]-otherQuad[i][0],p[1]-otherQuad[i][1]),0);
+ const otherQuad=autoPhotoQuad(data,src.width,src.height,flex),difference=quad.reduce((v,p,i)=>v+Math.hypot(p[0]-otherQuad[i][0],p[1]-otherQuad[i][1]),0);
  if(difference>13){const other={...r,quad:otherQuad,result:scanPhotoPixels(data,otherQuad,n)};if(videoCandidateScore(other)>videoCandidateScore(r)+.08)r=other}
- const lattice=stickerComponentQuad(data,src.width,src.height,n);
+ const lattice=stickerComponentQuad(data,src.width,src.height,n,level);
  if(lattice){
   const candidate={...r,quad:lattice.quad,result:scanPhotoPixels(data,lattice.quad,n),componentSupport:lattice.support};
   const score=videoCandidateScore(candidate),old=videoCandidateScore(r);
-  // If essentially a full lattice is observed, prefer its crop even if a
-  // homogeneous background happens to have a deceptively high color score.
-  if(score>old+.055 || lattice.support>=.8&&score>=old-.035)r=candidate;
+  if(score>old+.055 || lattice.support>=.8&&score>=old-(flex?.20:.035))r=candidate;
  }
  return r
 }
